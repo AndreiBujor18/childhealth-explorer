@@ -39,7 +39,8 @@ def test_lower_layers_never_import_presentation_or_wiring():
 
 def test_presentation_and_services_do_not_query_or_open_database():
     presentation = [*(APP / 'controllers').rglob('*.py'), APP / 'views.py']
-    errors = violations(presentation, ('sqlalchemy', 'app.database', 'app.repositories', 'app.models', 'etl'))
+    errors = violations(presentation, ('sqlalchemy', 'app.database', 'app.repositories', 'app.models', 'etl',
+                                       'app.ml.algorithms', 'app.ml.metrics'))
     errors += violations((APP / 'services').rglob('*.py'), ('sqlalchemy', 'app.database'))
     errors += violations((APP / 'ml').rglob('*.py'), ('sqlalchemy', 'app.database', 'app.repositories'))
     assert not errors, '\n'.join(errors)

@@ -79,7 +79,8 @@ class ClassificationService:
     def __init__(self, repository: AnalysisReader):
         self._repository = repository
 
-    def list_algorithms(self):
+    @staticmethod
+    def list_algorithms():
         return ALGORITHMS
 
     def build_dataset(self, query: ClassificationQuery) -> ClassificationDataset:

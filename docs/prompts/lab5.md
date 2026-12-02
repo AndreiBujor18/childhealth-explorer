@@ -100,3 +100,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `scripts/check_lab5.py` and `docs/evidence/lab5-http-checks.json`.
 - Commit: `Lab 5: verify live analyses and independently recount classifier metrics`.
 - Changes: 25 read-only HTTP checks include eight real evaluations under shared data/split settings. Confusion matrices and all five metrics are recomputed independently from predicted-country rows. No tested classifier beats the baseline; no threshold or seed was changed to conceal that result. No manual student code edits reported.
+
+### Enforce the metadata service boundary
+
+- Result: algorithm descriptions are obtained through a database-independent service method; architecture checks also forbid estimator/metric library imports in controllers.
+- Commit: `Lab 5: route classifier descriptions through the service layer`.
+- Correction: the first metadata controller read the algorithm registry directly. Routing it through the service applies the student's presentation-to-service rule to metadata as well as evaluations, while keeping the endpoint independent of database availability. No manual student code edits reported.

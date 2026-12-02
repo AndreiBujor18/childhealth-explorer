@@ -5,7 +5,6 @@ from app.controllers.api.analysis_errors import domain_errors_as_http
 from app.controllers.api.figures import confusion_figure
 from app.controllers.api.ml_schemas import AlgorithmResponse, ClassificationRequest, ClassificationResponse
 from app.dependencies import get_classification_service
-from app.ml.algorithms import ALGORITHMS
 from app.services.classification_service import ClassificationService
 
 router = APIRouter(prefix='/api/ml', tags=['machine learning'])
@@ -14,7 +13,7 @@ router = APIRouter(prefix='/api/ml', tags=['machine learning'])
 @router.get('/algorithms')
 def algorithms() -> list[AlgorithmResponse]:
     """Parameter metadata is available without opening a database session."""
-    return [AlgorithmResponse.model_validate(spec) for spec in ALGORITHMS]
+    return [AlgorithmResponse.model_validate(spec) for spec in ClassificationService.list_algorithms()]
 
 
 @router.post('/classification/evaluations', responses={404: {'description': 'Unknown algorithm or indicator'},
