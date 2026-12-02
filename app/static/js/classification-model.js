@@ -18,8 +18,8 @@ export function validateClassification(query, algorithm) {
   validateYears(query.first_year, query.last_year);
   validateYears(query.outcome_first_year, query.outcome_last_year);
   if (query.last_year >= query.outcome_first_year) throw new Error('The early period must finish before the outcome period starts.');
-  if (!Number.isFinite(query.reduction_threshold_percent) || query.reduction_threshold_percent <= 0 || query.reduction_threshold_percent > 100) {
-    throw new Error('Choose a reduction threshold greater than 0 and no greater than 100%.');
+  if (!Number.isFinite(query.reduction_threshold_percent) || query.reduction_threshold_percent < 0.001 || query.reduction_threshold_percent > 100) {
+    throw new Error('Choose a reduction threshold between 0.001 and 100%.');
   }
   if (!['holdout', 'loo'].includes(query.validation)) throw new Error('Choose holdout or leave-one-out validation.');
   if (query.validation === 'holdout' && (!Number.isFinite(query.test_size) || query.test_size < 0.1 || query.test_size > 0.5)) {

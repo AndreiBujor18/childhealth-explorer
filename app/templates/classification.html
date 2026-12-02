@@ -21,7 +21,7 @@
         <label>Early period: to<input name="last_year" type="number" min="1900" max="2100" value="2004" required></label>
         <label>Outcome period: from<input name="outcome_first_year" type="number" min="1900" max="2100" value="2015" required></label>
         <label>Outcome period: to<input name="outcome_last_year" type="number" min="1900" max="2100" value="2019" required></label>
-        <label>Mortality reduction threshold (%)<input name="reduction_threshold_percent" type="number" min="0" max="100" step="0.1" value="50" required><span class="detail">Class 1: reduction reaches this threshold. Class 0: below it.</span></label>
+        <label>Mortality reduction threshold (%)<input name="reduction_threshold_percent" type="number" min="0.001" max="100" step="any" value="50" required><span class="detail">Class 1: reduction reaches this threshold. Class 0: below it.</span></label>
         <label>Missing feature values<select name="imputation"><option value="median">Training-fold median</option><option value="mean">Training-fold mean</option></select></label>
         <label>Feature scaling<select name="scale"><option value="true">Standardise within each training fold</option><option value="false">Keep original feature scales</option></select></label>
         <div class="holdout-fields" id="holdout-settings">
@@ -68,5 +68,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="/assets/plotly.js"></script>
-<script type="module" src="{{ url_for('static', path='js/classification-page.js') }}?v=5"></script>
+<script type="module" src="{{ url_for('static', path='js/classification-page.js') }}?v=5.1"></script>
 {% endblock %}

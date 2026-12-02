@@ -127,3 +127,10 @@ Result and implementation corrections are recorded per commit below. The databas
 - Commit: `Lab 5: return 422 for oversized classifier parameters`.
 - Actual defect: converting an arbitrarily large Python integer through `math.isfinite` raised `OverflowError`, causing HTTP 500 for KNN k or SVM C. Eight regression cases reproduced the defect before the fix. Integer inputs now reach range validation without overflowing. The API threshold minimum is also aligned with the service's existing 0.001 limit.
 - Checks: existing NaN/Infinity/type tests and valid boundary cases still pass; the live audit now has 28 checks, including oversized integers and the lower threshold limit. No source observations, algorithms, training settings or measured results were changed. No manual student code edits reported.
+
+### Reveal invalid fields before native form validation
+
+- Result: classification view/controller/model, HTML field bounds and browser-model/controller regression tests.
+- Commit: `Lab 5: reveal invalid inputs inside collapsed classification settings`.
+- Actual defect: clearing a required year, collapsing the advanced settings and clicking Evaluate left the field hidden, with no useful error message or focused input. A captured native `invalid` event now opens the containing details and reports the validation message. The browser then focuses the invalid field. Input/model threshold bounds match the API and service, and versioned imports load the corrected browser modules.
+- Checks: two new event regressions failed before the handler existed; native browser reproduction now reveals/focuses the field, and correcting the year allows a normal evaluation. The threshold boundary test covers both accepted and rejected values. All 29 JavaScript tests pass. No manual student code edits reported.

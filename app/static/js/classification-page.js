@@ -1,7 +1,7 @@
 /** Coordinate evaluations. A cancelled request never becomes a recorded run. */
 import { fetchAlgorithms, evaluateClassification } from './api-client.js?v=5';
-import { RunHistory, validateClassification } from './classification-model.js';
-import { ClassificationView } from './classification-view.js';
+import { RunHistory, validateClassification } from './classification-model.js?v=5.1';
+import { ClassificationView } from './classification-view.js?v=5.1';
 
 export class ClassificationPage {
   constructor(view, api = { fetchAlgorithms, evaluateClassification }) {

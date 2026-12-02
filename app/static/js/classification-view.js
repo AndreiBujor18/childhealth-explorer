@@ -1,5 +1,5 @@
 /** DOM presentation and Plotly rendering. API text is never inserted as HTML. */
-import { METRICS, changedSettings, flattenSettings, historyFigure, scoreText } from './classification-model.js';
+import { METRICS, changedSettings, flattenSettings, historyFigure, scoreText } from './classification-model.js?v=5.1';
 
 const SETTING_LABELS = { algorithm: 'Algorithm', validation: 'Validation', first_year: 'Early from', last_year: 'Early to',
   outcome_first_year: 'Outcome from', outcome_last_year: 'Outcome to', reduction_threshold_percent: 'Threshold %',
@@ -73,6 +73,11 @@ export class ClassificationView {
   }
 
   bind({ submit, change, algorithm, selectRun, clearHistory }) {
+    this.form.addEventListener('invalid', event => {
+      const details = event.target.closest('details');
+      if (details) details.open = true;
+      this.showStatus(event.target.validationMessage, true);
+    }, true);
     this.form.addEventListener('submit', event => { event.preventDefault(); submit(); });
     this.form.addEventListener('input', event => { if (event.target !== this.algorithm) change(); });
     this.form.addEventListener('change', event => { if (event.target === this.algorithm) algorithm(); else change(); });

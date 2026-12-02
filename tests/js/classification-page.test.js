@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ClassificationPage } from '../../app/static/js/classification-page.js';
+import { ClassificationView } from '../../app/static/js/classification-view.js';
 
 const query = { algorithm: 'baseline', parameters: {}, validation: 'holdout', first_year: 2000, last_year: 2004,
   outcome_first_year: 2015, outcome_last_year: 2019, reduction_threshold_percent: 50, test_size: 0.25,
@@ -46,7 +47,6 @@ test('failed evaluations never record a run and a corrected request can succeed'
   fail = false; await page.evaluate(); assert.equal(page.history.runs.length, 1);
   assert.equal(page.history.runs[0].id, 1);
 });
-import { ClassificationView } from '../../app/static/js/classification-view.js';
 
 test('leave-one-out ignores invalid hidden holdout fields', () => {
   const values = { first_year: '2000', last_year: '2004', outcome_first_year: '2015',
@@ -59,3 +59,21 @@ test('leave-one-out ignores invalid hidden holdout fields', () => {
   assert.equal(query.test_size, 0.25);
   assert.equal(query.random_state, 42);
 });
+
+for (const insideDetails of [true, false]) {
+  test(`native validation reveals the invalid field ${insideDetails ? 'inside closed settings' : 'outside advanced settings'}`, () => {
+    const listeners = new Map(); const messages = []; const details = { open: false };
+    const view = Object.create(ClassificationView.prototype);
+    view.form = { addEventListener: (name, callback, capture) => listeners.set(name, { callback, capture }) };
+    view.root = { querySelector: () => ({ addEventListener() {} }) };
+    view.showStatus = (text, error) => messages.push({ text, error });
+    view.bind({});
+    const listener = listeners.get('invalid');
+    assert.ok(listener, 'Native validation occurs before submit, so invalid events need their own handler.');
+    assert.equal(listener.capture, true, 'Invalid events do not bubble.');
+    listener.callback({ target: { closest: () => insideDetails ? details : null,
+      validationMessage: 'Please fill out this field.' } });
+    assert.equal(details.open, insideDetails);
+    assert.deepEqual(messages, [{ text: 'Please fill out this field.', error: true }]);
+  });
+}

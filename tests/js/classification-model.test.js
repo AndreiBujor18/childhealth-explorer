@@ -20,6 +20,15 @@ test('classification rejects time leakage and metadata-invalid parameters', () =
   assert.throws(() => validateClassification({ ...query, test_size: 0.9 }, algorithm));
 });
 
+test('classification threshold boundaries match the API and service', () => {
+  for (const threshold of [0.001, 50, 100]) {
+    assert.doesNotThrow(() => validateClassification({ ...query, reduction_threshold_percent: threshold }, algorithm));
+  }
+  for (const threshold of [0, 0.0001, 100.001]) {
+    assert.throws(() => validateClassification({ ...query, reduction_threshold_percent: threshold }, algorithm), /0.001 and 100/);
+  }
+});
+
 test('history snapshots results and selection affects only the comparison', () => {
   const history = new RunHistory(); const report = { settings: query, metrics: { accuracy: 0.5 } };
   const first = history.add(report); report.metrics.accuracy = 1;
