@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Classification | ChildHealth Explorer{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='lab5.css') }}?v=5">
+<section class="intro">
+  <div><p class="eyebrow">Machine learning experiment</p><h1>Which countries improved?</h1>
+  <p class="lede">Use earlier vaccination, income and health spending to classify a later reduction in under-five mortality. Compare a majority baseline with KNN and SVM.</p></div>
+</section>
+<section id="classification-app" class="lab5-app" aria-label="Classification experiment">
+  <form id="classification-form">
+    <div class="filters classification-filters">
+      <label>Algorithm<select name="algorithm" id="classification-algorithm" disabled></select></label>
+      <label>Validation<select name="validation" id="classification-validation"><option value="holdout">Holdout — one train/test split</option><option value="loo">Leave one country out</option></select></label>
+      <p id="algorithm-description" class="control-description"></p>
+      <div id="algorithm-parameters" class="parameter-fields"></div>
+    </div>
+    <details class="analysis-details experiment-settings">
+      <summary>Periods and preprocessing</summary>
+      <div class="filters advanced-filters">
+        <label>Early period: from<input name="first_year" type="number" min="1900" max="2100" value="2000" required></label>
+        <label>Early period: to<input name="last_year" type="number" min="1900" max="2100" value="2004" required></label>
+        <label>Outcome period: from<input name="outcome_first_year" type="number" min="1900" max="2100" value="2015" required></label>
+        <label>Outcome period: to<input name="outcome_last_year" type="number" min="1900" max="2100" value="2019" required></label>
+        <label>Mortality reduction threshold (%)<input name="reduction_threshold_percent" type="number" min="0" max="100" step="0.1" value="50" required><span class="detail">Class 1: reduction reaches this threshold. Class 0: below it.</span></label>
+        <label>Missing feature values<select name="imputation"><option value="median">Training-fold median</option><option value="mean">Training-fold mean</option></select></label>
+        <label>Feature scaling<select name="scale"><option value="true">Standardise within each training fold</option><option value="false">Keep original feature scales</option></select></label>
+        <div class="holdout-fields" id="holdout-settings">
+          <label>Holdout test fraction<input name="test_size" type="number" min="0.1" max="0.5" step="0.05" value="0.25" required></label>
+          <label>Split seed<input name="random_state" type="number" min="0" max="4294967295" step="1" value="42" required></label>
+        </div>
+      </div>
+    </details>
+    <div class="experiment-actions"><button type="submit" disabled>Evaluate model</button><span class="detail">Start with the baseline. Change one setting at a time.</span></div>
+  </form>
+  <p id="classification-status" class="analysis-status" role="status" aria-live="polite">Loading algorithms…</p>
+  <section id="classification-results" hidden aria-labelledby="classification-result-title">
+    <div class="table-heading"><h2 id="classification-result-title">Last evaluation</h2><p id="classification-sample"></p></div>
+    <p id="classification-settings" class="report-unit"></p>
+    <p id="classification-target" class="analysis-target"></p>
+    <ul id="classification-warnings" class="analysis-warnings"></ul>
+    <div class="evaluation-grid">
+      <section aria-labelledby="matrix-title"><h3 id="matrix-title">Actual and predicted classes</h3>
+        <div id="confusion-chart" class="plotly-figure confusion-figure" role="img" aria-label="Confusion matrix. Rows are actual classes; columns are predicted classes. Exact counts follow in the table."></div>
+        <p id="classification-chart-notice" class="report-unit" hidden>The chart could not load. Exact counts remain in the table.</p>
+        <div class="table-wrap"><table id="confusion-table"></table></div>
+      </section>
+      <section aria-labelledby="metrics-title"><h3 id="metrics-title">Validation scores</h3><div class="table-wrap"><table id="classification-metrics"></table></div>
+        <p class="report-unit metric-note">Scores describe the evaluated countries. — means the metric is undefined because its denominator is zero.</p>
+      </section>
+    </div>
+    <div class="table-heading section-heading"><h2>Evaluated countries</h2><p id="classification-errors"></p></div>
+    <div class="table-wrap"><table id="classification-predictions"></table></div>
+    <details id="classification-exclusions" class="analysis-details" hidden><summary id="classification-exclusion-summary"></summary><ul id="classification-exclusion-list"></ul></details>
+  </section>
+  <section id="run-history" class="run-history" hidden aria-labelledby="history-title">
+    <div class="table-heading"><h2 id="history-title">Compare this session</h2><button id="clear-history" type="button" class="secondary">Clear runs</button></div>
+    <p class="report-unit">Selected runs appear in the comparison. Shaded settings differ from the preceding run. These results are kept in this tab only and disappear on reload.</p>
+    <div class="table-wrap"><table id="history-table"></table></div>
+    <div id="history-chart" class="plotly-figure history-figure" role="img" aria-label="Validation metrics for selected runs. Exact scores are in the comparison table."></div>
+    <p id="history-chart-notice" class="report-unit" hidden>The comparison chart is unavailable. Use the table above.</p>
+  </section>
+</section>
+<section class="data-notes"><h2>What this experiment can tell us</h2><div class="notes-grid">
+  <p>One sample is one country. Features use the early period only: measles vaccination, log₁₀ GDP per capita and health spending. The target compares World Bank mortality means between the two periods. The threshold is an experimental definition, not a clinical guideline.</p>
+  <p>Imputation and scaling are fitted only on training countries. Leave-one-out evaluates each country once; holdout evaluates the reserved test countries. A small sample makes scores unstable. Better predictions do not demonstrate that a feature caused the reduction.</p>
+</div></section>
+<noscript><p>This experiment needs JavaScript. You can still browse the data on the <a href="/">Observations page</a>.</p></noscript>
+{% endblock %}
+{% block scripts %}
+<script src="/assets/plotly.js"></script>
+<script type="module" src="{{ url_for('static', path='js/classification-page.js') }}?v=5"></script>
+{% endblock %}

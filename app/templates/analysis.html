@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Relationships | ChildHealth Explorer{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='lab5.css') }}?v=5">
+<section class="intro">
+  <div><p class="eyebrow">Country-level analysis</p><h1>Vaccination and child survival.</h1>
+  <p class="lede">Examine how two indicators vary together, then see whether the relationship changes when accounting for a third. Each point represents one country.</p></div>
+</section>
+<section id="analysis-app" class="lab5-app" aria-label="Relationship analysis">
+  <form id="analysis-form" class="filters analysis-filters">
+    <label>Explanatory indicator (x)<select name="x_code" id="analysis-x" disabled></select></label>
+    <label>Outcome indicator (y)<select name="y_code" id="analysis-y" disabled></select></label>
+    <label>Control indicator<select name="control_code" id="analysis-control" disabled></select></label>
+    <label>From year<input name="first_year" type="number" min="1900" max="2100" value="2015" required></label>
+    <label>To year<input name="last_year" type="number" min="1900" max="2100" value="2019" required></label>
+    <div class="analysis-submit"><button type="submit" disabled>Run analysis</button><span class="detail">Available study countries · Both sexes</span></div>
+  </form>
+  <p id="analysis-status" class="analysis-status" role="status" aria-live="polite">Loading indicators…</p>
+  <section id="analysis-results" hidden aria-labelledby="relationship-title">
+    <div class="table-heading"><h2 id="relationship-title">Country relationship</h2><p id="analysis-sample"></p></div>
+    <p id="analysis-context" class="report-unit"></p>
+    <div id="relationship-chart" class="plotly-figure" role="img" aria-label="Country scatter plot and fitted regression line. Exact values are in the table below."></div>
+    <p id="analysis-chart-notice" class="report-unit" hidden>The chart could not load. The statistics and exact country values remain available below.</p>
+    <div class="table-wrap"><table id="relationship-statistics"></table></div>
+    <div class="analysis-explanations">
+      <p><strong>Pearson r</strong> measures a straight-line relationship. <strong>Spearman ρ</strong> measures whether countries follow the same rank order. Both range from −1 to +1; a negative value means one indicator tends to decrease as the other increases.</p>
+      <p><strong>Slope</strong> is the fitted change in y for a one-unit increase in x. A <strong>95% confidence interval</strong> describes uncertainty under the regression assumptions. An interval crossing zero leaves the direction uncertain.</p>
+      <p><strong>R²</strong> is the fraction of variation in y accounted for by the fitted model in this sample. <strong>p-values</strong> describe compatibility with a zero association under the test assumptions. Neither measure establishes causation.</p>
+      <p><strong>Adjusted slope</strong> accounts for the selected control indicator. It can still reflect unmeasured differences between countries. Missing values are excluded, and short periods can have incomplete yearly coverage.</p>
+    </div>
+    <div class="table-heading section-heading"><h2>Country values</h2><p>Mean of available years</p></div>
+    <div class="table-wrap"><table id="relationship-countries"></table></div>
+    <details id="analysis-exclusions" class="analysis-details" hidden><summary id="analysis-exclusion-summary"></summary><ul id="analysis-exclusion-list"></ul></details>
+  </section>
+</section>
+<section class="data-notes"><h2>Scope of the analysis</h2><div class="notes-grid">
+  <p>The study contains a small, selected set of countries. National estimates describe populations and cannot explain the outcome of an individual child. Source-specific mortality series remain separate.</p>
+  <p>GDP is analysed on a log₁₀ scale. A one-unit change on that scale means a tenfold difference in GDP. Outlier flags are retained; they do not automatically exclude observations.</p>
+</div></section>
+<noscript><p>This analysis needs JavaScript. You can still browse the data on the <a href="/">Observations page</a>.</p></noscript>
+{% endblock %}
+{% block scripts %}
+<script src="/assets/plotly.js"></script>
+<script type="module" src="{{ url_for('static', path='js/analysis-page.js') }}?v=5"></script>
+{% endblock %}

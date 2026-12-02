@@ -88,3 +88,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `classification-model.js`, `classification-view.js`, `classification-page.js`, and model/controller Node tests.
 - Commit: `Lab 5: configure classifiers and compare evaluation runs in browser memory`.
 - Changes: metadata generates parameter inputs, results explain each metric, and history preserves completed settings/results without server persistence. Selection controls the local comparison chart; changed settings are marked. Hidden holdout fields are normalised for leave-one-out. Undefined metrics remain gaps, not fabricated zeroes. No manual student code edits reported.
+
+### Pages, navigation and matching Plotly.js
+
+- Result: `lab5_page_controller.py`, the two HTML shells, shared navigation, scoped responsive CSS and page/asset tests.
+- Commit: `Lab 5: add accessible analysis pages with locally served Plotly`.
+- Changes: the shells work without database access, Plotly.js is served from the installed Python package so the versions match without a CDN, and figures use a light paper surface for legibility in either system theme. Both pages link back to the existing observations and period averages. No manual student code edits reported.

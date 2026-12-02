@@ -11,7 +11,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/">ChildHealth Explorer<span>Vaccination, living conditions &amp; child survival</span></a>
-    <nav aria-label="Main"><a href="/"{% if request.url.path == '/' %} aria-current="page"{% endif %}>Observations</a><a href="/period-averages"{% if request.url.path == '/period-averages' %} aria-current="page"{% endif %}>Averages per period</a><a href="/#sources">About the data</a></nav>
+    <nav aria-label="Main"><a href="/"{% if request.url.path == '/' %} aria-current="page"{% endif %}>Observations</a><a href="/period-averages"{% if request.url.path == '/period-averages' %} aria-current="page"{% endif %}>Averages per period</a><a href="/analysis"{% if request.url.path == '/analysis' %} aria-current="page"{% endif %}>Analysis</a><a href="/classification"{% if request.url.path == '/classification' %} aria-current="page"{% endif %}>Classification</a><a href="/#sources">About the data</a></nav>
   </header>
   <main id="main" class="container">{% block content %}{% endblock %}</main>
   <footer class="site-footer"><span>ChildHealth Explorer</span><span>Country-level estimates · 2000–2023</span></footer>
