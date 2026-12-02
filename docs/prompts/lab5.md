@@ -58,3 +58,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `app/services/classification_service.py`, synthetic country fixtures, service tests and extended architecture checks.
 - Commit: `Lab 5: validate country classification with training-fold preprocessing`.
 - Changes: fixed 50% reduction target; one sample per country; training-only imputation/scaling; holdout and leave-one-out; class and neighbour-count guards; explicit exclusions and coverage warnings. Synthetic learning tests do not imply real-data performance. No manual student code edits reported.
+
+### Server-built figures
+
+- Result: `app/controllers/api/figures.py`, Plotly requirement and figure contract tests.
+- Commit: `Lab 5: construct Plotly scatter and confusion figures on the server`.
+- Changes: presentation owns axes, labels, traces and JSON serialisation. The adjusted regression line holds the control at its sample median. Exact country/matrix tables will remain available when a graph cannot render. No manual student code edits reported.
