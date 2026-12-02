@@ -1,0 +1,42 @@
+# Lab 5 — AI assistance record
+
+Tool and model: Codex desktop, GPT-6 family; the exact serving variant is not exposed in this session. Date: 2026-12-02. Implementation is AI-assisted; no independently written student code is claimed. Commit titles below identify the commits containing each result; `git log --oneline` resolves them without self-referential hashes.
+
+## Prompt 1 — laboratory review
+
+Exact user text:
+
+> Între timp, analizează cu atenție noul laborator
+
+Result: read-only review of the attached 20-page Lab 5 PDF, independent topic/data suitability review, and a proposed statistical relationship and ML classification task. No application changes from this prompt alone.
+
+## Prompt 2 — lecturer's clarification
+
+Exact user text:
+
+> Uite ce am mai prins de la profa : Să alegem 1-2 algoritmi maxim și să facem un commit
+> Un commit doar la controller și un model ca să expunem datele
+> La frontend, să facem pe bucățele
+> Iar pe baza algoritmului ales, pot să reglez parametrii respectivi, și să facem și o analiză. Ce ne-am propus noi să demonstrăm, dacă am reușit să demonstrăm cu algoritmii propuși.
+> Și tot în acest laborator, dacă data trecută am desenat cu jsân, acum se revrează cu axe, cu tabele, iar acest obiect ajunge la client. Practic, noi construim graficul pe server. Libărie specială de construit obiecte.
+>  - Trebuie și să menționăm o observație de cum a făcut desenele data trecută vs cum le-am desenat acum.
+>  - O măsură de regresie
+>  - Cum am construit din bucățele
+> Să luăm commit-ul mare al profei și să îl facem pe bucățele
+> Scriem o bucățică, putem genera și teste (ex, facem o funcție pentru media unor valori, implementăm și un test prin care vedem dacă funcționează, deci știm că nu mai trebuie să modificăm acolo și putem trece la următorul nivel)
+
+Student changes: specified incremental commits, algorithm-specific controls, server-built figures, a regression measure, and tested pieces. These constraints refine the PDF implementation rather than adding all six reference examples.
+
+## Prompt 3 — implement the approved scope
+
+Exact user text:
+
+> Perfect. Poți începe treaba. Dacă ai nevoie, poți închide baza de date. Spor
+
+Result and implementation corrections are recorded per commit below. The database is read for analysis; no reimport or production schema change is required. The pre-code plan is in `docs/lab5_results.md`.
+
+### Data access
+
+- Result: `app/analysis_domain.py`, `app/errors.py`, `app/repositories/analysis_repository.py`, PostgreSQL repository tests, and the checked plan.
+- Commit: `Lab 5: aggregate source-specific country means for analysis`.
+- Changes: keep provider-specific mortality series separate; use BTSX only and retain year coverage. No manual student code edits reported.
