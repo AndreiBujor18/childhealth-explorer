@@ -82,3 +82,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `analysis-model.js`, `analysis-view.js`, `analysis-page.js`, shared API-client extensions and Node tests.
 - Commit: `Lab 5: display statistical tables and server figures through client modules`.
 - Changes: models validate without touching the DOM, only the shared API client uses fetch, and views render exact tables and supplied figures. Abort plus request identity prevents old responses replacing new settings. A versioned API-client import avoids reusing the Lab 4 cached module, observed during real browser verification. No manual student code edits reported.
+
+### Classification browser modules
+
+- Result: `classification-model.js`, `classification-view.js`, `classification-page.js`, and model/controller Node tests.
+- Commit: `Lab 5: configure classifiers and compare evaluation runs in browser memory`.
+- Changes: metadata generates parameter inputs, results explain each metric, and history preserves completed settings/results without server persistence. Selection controls the local comparison chart; changed settings are marked. Hidden holdout fields are normalised for leave-one-out. Undefined metrics remain gaps, not fabricated zeroes. No manual student code edits reported.
