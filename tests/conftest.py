@@ -57,6 +57,7 @@ def client():
     from app.main import create_app
     from app.database import get_db
     from app.dependencies import get_observation_service, get_etl_service, get_period_average_service
+    from app.dependencies import get_analysis_service, get_classification_service
 
     def forbidden():
         raise AssertionError('Presentation test reached a real data/service dependency')
@@ -66,5 +67,7 @@ def client():
     app.dependency_overrides[get_observation_service] = forbidden
     app.dependency_overrides[get_etl_service] = forbidden
     app.dependency_overrides[get_period_average_service] = forbidden
+    app.dependency_overrides[get_analysis_service] = forbidden
+    app.dependency_overrides[get_classification_service] = forbidden
     with TestClient(app) as test_client:
         yield test_client

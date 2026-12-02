@@ -10,6 +10,7 @@ from app.repositories.period_average_repository import PeriodAverageRepository
 from app.services.period_average_service import PeriodAverageService
 from app.repositories.analysis_repository import AnalysisRepository
 from app.services.analysis_service import AnalysisService
+from app.services.classification_service import ClassificationService
 from app.database import get_session_factory
 from etl.jobs import extraction_jobs, import_jobs
 from threading import Lock
@@ -31,3 +32,7 @@ def get_period_average_service(session: Annotated[Session, Depends(get_db)]) -> 
 
 def get_analysis_service(session: Annotated[Session, Depends(get_db)]) -> AnalysisService:
     return AnalysisService(AnalysisRepository(session))
+
+
+def get_classification_service(session: Annotated[Session, Depends(get_db)]) -> ClassificationService:
+    return ClassificationService(AnalysisRepository(session))

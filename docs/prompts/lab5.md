@@ -70,3 +70,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `analysis_api.py`, `analysis_schemas.py`, shared domain-error mapping, dependency wiring and API tests.
 - Commit: `Lab 5: expose statistical results through a typed REST controller`.
 - Changes: the controller calls only the injected service; numeric response models include exclusions, coverage and the Python-built figure. Invalid requests become JSON 422 and unknown indicators JSON 404. No manual student code edits reported.
+
+### Classification REST contract
+
+- Result: `ml_api.py`, `ml_schemas.py`, service wiring, forbidden-dependency test fixtures and ML API tests.
+- Commit: `Lab 5: expose classifier metadata and evaluation response models`.
+- Changes: metadata can be read without opening the database. The request model is strict, unknown algorithms return 404, invalid settings return 422, and raw non-finite JSON inputs still yield a serialisable validation error. Responses include numeric metrics, prediction rows and a server-built confusion figure. No manual student code edits reported.
