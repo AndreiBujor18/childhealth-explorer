@@ -36,3 +36,18 @@ export function fetchPeriodAverages(query, signal) {
   for (const code of query.countryIso3s) params.append('country', code);
   return getJson(`/indicators/${encodeURIComponent(query.indicatorCode)}/period-averages`, params, signal);
 }
+
+export const fetchRelationship = (query, signal) => getJson('/analysis/relationship',
+  new URLSearchParams(Object.entries(query).map(([key, value]) => [key, value ?? ''])), signal);
+
+export const fetchAlgorithms = signal => getJson('/ml/algorithms', undefined, signal);
+
+export async function evaluateClassification(query, signal) {
+  const response = await fetch('/api/ml/classification/evaluations', {
+    method: 'POST', signal,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(query),
+  });
+  if (!response.ok) throw new ApiError(response.status, await errorDetail(response));
+  return response.json();
+}

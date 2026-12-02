@@ -76,3 +76,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `ml_api.py`, `ml_schemas.py`, service wiring, forbidden-dependency test fixtures and ML API tests.
 - Commit: `Lab 5: expose classifier metadata and evaluation response models`.
 - Changes: metadata can be read without opening the database. The request model is strict, unknown algorithms return 404, invalid settings return 422, and raw non-finite JSON inputs still yield a serialisable validation error. Responses include numeric metrics, prediction rows and a server-built confusion figure. No manual student code edits reported.
+
+### Statistical browser modules
+
+- Result: `analysis-model.js`, `analysis-view.js`, `analysis-page.js`, shared API-client extensions and Node tests.
+- Commit: `Lab 5: display statistical tables and server figures through client modules`.
+- Changes: models validate without touching the DOM, only the shared API client uses fetch, and views render exact tables and supplied figures. Abort plus request identity prevents old responses replacing new settings. A versioned API-client import avoids reusing the Lab 4 cached module, observed during real browser verification. No manual student code edits reported.
