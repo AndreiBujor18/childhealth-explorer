@@ -1,0 +1,13 @@
+{
+  "verified_at": "2026-12-02T16:53:08.418497+00:00",
+  "read_only": true,
+  "schema_revision": "0002",
+  "counts": {
+    "observations": 4309,
+    "outlier_flags": 335,
+    "import_logs": 36,
+    "observed_countries": 20,
+    "duplicate_keys": 0
+  },
+  "note": "Counts match the pre-Lab5 snapshot. No production imports, migrations or stored experiment runs were performed."
+}

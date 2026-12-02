@@ -106,3 +106,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: algorithm descriptions are obtained through a database-independent service method; architecture checks also forbid estimator/metric library imports in controllers.
 - Commit: `Lab 5: route classifier descriptions through the service layer`.
 - Correction: the first metadata controller read the algorithm registry directly. Routing it through the service applies the student's presentation-to-service rule to metadata as well as evaluations, while keeping the endpoint independent of database availability. No manual student code edits reported.
+
+### Real results and final delivery
+
+- Result: `docs/lab5_results.md`, two real browser screenshots, unchanged database-count evidence, current English README and the required dependency closure in `requirements-lock.txt` (optional notebook packages excluded).
+- Commit: `Lab 5: document measured results limitations and verified delivery`.
+- Checks: 207 Python tests including opt-in PostgreSQL integration, 26 JavaScript tests, 25 live HTTP checks, Ruff and pip dependency checks. Independent service/API/UI reviews found no unresolved correctness issue. The statistical association is present in the selected sample; the classifiers do not improve on the majority baseline under the documented settings. No manual student code edits reported.

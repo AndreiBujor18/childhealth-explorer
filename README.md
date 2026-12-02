@@ -4,7 +4,7 @@
 
 An individual global health project studying associations between vaccination coverage, economic resources, basic services and under-five mortality. It uses public country-level aggregates, with no patient records. The approved pilot covers **20 countries, 2000-2023, both sexes**. Associations are not interpreted as causal effects.
 
-**Lab 4 adds country comparisons and a documented REST API.** The [Observations page](http://127.0.0.1:8000/) from Lab 3 is still rendered on the server and works without JavaScript. The new [Averages per period page](http://127.0.0.1:8000/period-averages) uses plain JavaScript to update a table and chart from JSON, without reloading. Both use **presentation -> service -> data access**: only repositories query/write data; controllers call services and return templates or DTOs.
+**Lab 5 adds statistical analysis and country classification.** The [Analysis page](http://127.0.0.1:8000/analysis) examines vaccination and mortality with GDP adjustment. The [Classification page](http://127.0.0.1:8000/classification) compares a majority baseline, KNN and SVM. Existing observations and period comparisons remain available. All features use **presentation -> service -> data access**: only repositories query/write data; controllers call services and return templates or DTOs.
 
 The approved 20-country, 2000-2023 dataset contains **4,309 observations and 335 retained IQR outlier flags**. The Lab 2 verification snapshot contains 18 import logs; two additional browser imports in Lab 3 increased the current log count to 36 without adding duplicate observations.
 
@@ -22,12 +22,33 @@ Or run `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload`. Open **htt
 | Layer / responsibility | Implementation |
 |---|---|
 | Presentation: HTTP, HTML and JSON DTOs | `app/controllers/`, `app/templates/`, `app/views.py` |
-| Services: pagination, period rules, validation and job orchestration | `app/services/` |
+| Services: pagination, period rules, statistics, classification and job orchestration | `app/services/` |
 | DAL: parameterized reads and writes, injected sessions | `app/repositories/` |
-| Shared immutable values | `app/domain.py`, `etl/step_result.py` |
+| Shared immutable values | `app/domain.py`, `app/analysis_domain.py`, `app/ml/domain.py`, `etl/step_result.py` |
+| Classifier metadata, constructors and binary metrics | `app/ml/` |
 | Dependency wiring / application entry | `app/dependencies.py`, `app/main.py` |
 | Pipeline transaction owner | `etl/import_runner.py`; repositories never commit |
 | Browser: network, model, view and controller modules | `app/static/js/` |
+
+## Lab 5 - statistical analysis and classification
+
+Install the current requirements in the project environment before starting the application. No new import or database migration is needed.
+
+On [Analysis](http://127.0.0.1:8000/analysis), run the default 2015–2019 comparison: measles vaccination versus World Bank under-five mortality, adjusted for log10 GDP PPP. Each point is one country mean. The table explains Pearson/Spearman correlations, regression slopes, 95% confidence intervals, p-values and R², with available-year counts and exclusions.
+
+On [Classification](http://127.0.0.1:8000/classification), choose leave-one-out and run the baseline, KNN with k=1, KNN with k=5, then SVM. Controls are generated from backend parameter descriptions. The fixed default target is at least a 50% reduction in mortality from 2000–2004 to 2015–2019. Only early vaccination, log10 GDP and health spending are features. Imputation and scaling are fitted inside each training fold. Holdout is the second validation option; its seed and test fraction are configurable.
+
+The pilot supplies **20 country samples**, despite having 4,309 yearly observations. There are 5 positive and 15 negative countries. On leave-one-out, baseline accuracy is 75%, KNN k=1 is 55%, KNN k=5 is 65%, and SVM is 70%. **These classifiers did not improve on the baseline.** The statistical association and the unsuccessful classification experiment answer different questions; neither establishes causation or reliable global prediction.
+
+| Endpoint | Responsibility |
+|---|---|
+| `GET /api/analysis/relationship` | Country values, statistics, exclusions and a Python-built Plotly figure |
+| `GET /api/ml/algorithms` | Algorithm and parameter descriptions; no database access |
+| `POST /api/ml/classification/evaluations` | Settings, confusion matrix, five metrics, predictions and figure; no stored experiment |
+
+Unlike Lab 4's browser-built Chart.js configuration, Python Plotly now constructs the analysis and confusion figures, including axes and labels, before serialising them to JSON. The browser renders these objects using the matching Plotly.js served locally from the Python package. The session comparison chart is built in the browser because its run history lives there. Reloading clears that history. Tables remain usable if a figure fails to render. [Plotly documents this figure/JSON representation](https://plotly.com/python/creating-and-updating-figures/).
+
+[Plan and interpreted results](docs/lab5_results.md), [AI prompt and commit record](docs/prompts/lab5.md), and [25 live HTTP checks](docs/evidence/lab5-http-checks.json) document Tasks 5.1–5.5. Nested cross-validation, persisted experiments and a third analysis are optional and excluded from this delivery. There is no separate report PDF.
 
 ## Lab 4 - period comparisons and REST
 
@@ -86,7 +107,7 @@ Useful URLs: [Romania 2023](http://127.0.0.1:8000/?country=ROU&year_from=2023&ye
 | Reproduction | This README and the [detailed guide](docs/lab2_setup.md) |
 | AI assistance and delivery review | [Prompts and commit trace](docs/prompts/lab2.md), [checklist](docs/lab2-checklist.md) |
 
-Lab 2 is preserved on [`master`](https://github.com/AndreiBujor18/childhealth-explorer/tree/master) at its submitted version. **Labs 3 and 4 are delivered on `main`**. The earlier [`codex/lab3-ui-prototype`](https://github.com/AndreiBujor18/childhealth-explorer/tree/codex/lab3-ui-prototype) branch is a historical design reference. No separate report PDF is required for Labs 2-4. ML training is a later stage.
+Lab 2 is preserved on [`master`](https://github.com/AndreiBujor18/childhealth-explorer/tree/master) at its submitted version. **Labs 3–5 are delivered on `main`**. The earlier [`codex/lab3-ui-prototype`](https://github.com/AndreiBujor18/childhealth-explorer/tree/codex/lab3-ui-prototype) branch is a historical design reference. No separate report PDF is required for Labs 2–5.
 
 ## Setup from scratch (Windows / PowerShell)
 
@@ -99,7 +120,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-`requirements.txt` gives dependency ranges; `requirements-lock.txt` pins the active ETL/database/test environment verified with Python 3.14.6 on Windows. Notebook tools are optional in `requirements-notebook.txt`; historical diagram/report tools are in `requirements-design.txt`.
+`requirements.txt` gives dependency ranges; `requirements-lock.txt` pins the active Lab 5 application, statistics, ML and test environment verified with Python 3.14.6 on Windows. Notebook tools are optional in `requirements-notebook.txt`; historical diagram/report tools are in `requirements-design.txt`.
 
 For a new local PostgreSQL installation, download the **Windows x86-64 ZIP** from the [official EDB page](https://www.enterprisedb.com/download-postgresql-binaries), extract `pgsql` into `.local/pgsql`, then run:
 
@@ -177,6 +198,7 @@ Optional JavaScript tests use Node.js 22+ and built-in modules only: `npm test`.
 No `npm install` is needed. With the app running, execute
 `.\.venv\Scripts\python.exe -m scripts.check_lab4` for 19 read-only HTTP checks.
 This refreshes `docs/evidence/lab4-http-checks.json`; it never imports data.
+For Lab 5, run `.\.venv\Scripts\python.exe -m scripts.check_lab5` for 25 read-only HTTP checks and eight classifier evaluations. It refreshes `docs/evidence/lab5-http-checks.json` and independently recounts each confusion matrix and metric from the held-out predictions.
 
 ## Sources and interpretation
 
@@ -192,6 +214,8 @@ Definitions, attribution, provider terms, processing and retrieval dates are rec
 ## Libraries and commits
 
 FastAPI handles routes and dependency injection, Pydantic defines public JSON DTOs, Uvicorn serves the app, Jinja2 renders HTML, and httpx2 supports presentation tests. SQLAlchemy defines models and upserts; psycopg connects to PostgreSQL; python-dotenv loads local settings. Requests/urllib3 handle HTTP and retries. Pandas/NumPy transform and clean tables; Alembic manages migrations. Pytest/Ruff verify Python code. Chart.js renders client-side lines; JavaScript uses browser-native modules. Jupyter is optional for exploration; ReportLab/PDF tools remain optional Lab 1 authoring dependencies.
+
+Lab 5 uses SciPy for correlations, statsmodels for OLS and confidence intervals, scikit-learn for fold-local preprocessing and classification, and Plotly for server-built figures. These dependencies are introduced with the functionality that uses them. DAL, statistics, algorithm registry/metrics, classification service, figures, each REST contract, browser modules and page shells are separate tested commits; backend and frontend changes are not mixed.
 
 The four Lab 1 and five Lab 2 commits are preserved. Lab 3 uses separate commits for DAL, service, presentation, pipeline actions, sex filtering and verification. Two specific fixes identify their actual defects: trailing spaces in region metadata and unreadable import counts on narrow screens. Each implementation step includes its documentation and prompt trace. `.env`, `.local/` and `data/raw/` remain outside Git.
 
