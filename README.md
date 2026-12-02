@@ -48,7 +48,7 @@ The pilot supplies **20 country samples**, despite having 4,309 yearly observati
 
 Unlike Lab 4's browser-built Chart.js configuration, Python Plotly now constructs the analysis and confusion figures, including axes and labels, before serialising them to JSON. The browser renders these objects using the matching Plotly.js served locally from the Python package. The session comparison chart is built in the browser because its run history lives there. Reloading clears that history. Tables remain usable if a figure fails to render. [Plotly documents this figure/JSON representation](https://plotly.com/python/creating-and-updating-figures/).
 
-[Plan and interpreted results](docs/lab5_results.md), [AI prompt and commit record](docs/prompts/lab5.md), and [25 live HTTP checks](docs/evidence/lab5-http-checks.json) document Tasks 5.1–5.5. Nested cross-validation, persisted experiments and a third analysis are optional and excluded from this delivery. There is no separate report PDF.
+[Plan and interpreted results](docs/lab5_results.md), [AI prompt and commit record](docs/prompts/lab5.md), and [28 live HTTP checks](docs/evidence/lab5-http-checks.json) document Tasks 5.1–5.5. Nested cross-validation, persisted experiments and a third analysis are optional and excluded from this delivery. There is no separate report PDF.
 
 ## Lab 4 - period comparisons and REST
 
@@ -198,7 +198,7 @@ Optional JavaScript tests use Node.js 22+ and built-in modules only: `npm test`.
 No `npm install` is needed. With the app running, execute
 `.\.venv\Scripts\python.exe -m scripts.check_lab4` for 19 read-only HTTP checks.
 This refreshes `docs/evidence/lab4-http-checks.json`; it never imports data.
-For Lab 5, run `.\.venv\Scripts\python.exe -m scripts.check_lab5` for 25 read-only HTTP checks and eight classifier evaluations. It refreshes `docs/evidence/lab5-http-checks.json` and independently recounts each confusion matrix and metric from the held-out predictions.
+For Lab 5, run `.\.venv\Scripts\python.exe -m scripts.check_lab5` for 28 read-only HTTP checks and eight classifier evaluations. It refreshes `docs/evidence/lab5-http-checks.json` and independently recounts each confusion matrix and metric from the held-out predictions.
 
 ## Sources and interpretation
 

@@ -35,7 +35,7 @@ Nested validation, database persistence of experiments and a third analysis are 
 
 ## Verified statistical results
 
-The live check on 2026-12-02 at 16:48 UTC used the planned 2015–2019 period. All 20 countries were included in both regressions. Every country had five available yearly values for each requested indicator; no country was excluded. The saved [HTTP evidence](evidence/lab5-http-checks.json) contains the exact country values, full-precision results and figure metadata.
+The live check on 2026-12-02 used the planned 2015–2019 period. All 20 countries were included in both regressions. Every country had five available yearly values for each requested indicator; no country was excluded. The saved [HTTP evidence](evidence/lab5-http-checks.json) contains the exact country values, full-precision results and figure metadata, with the latest verification timestamp.
 
 | Correlation | Estimate | p-value |
 | --- | ---: | ---: |
@@ -99,7 +99,7 @@ The DAL was extended first to return one mean per country and indicator. Statist
 
 In Lab 4, JavaScript received period-average values and built a Chart.js configuration. In Lab 5, Python Plotly builds the statistical and confusion figures, including their axes, labels and traces. Those figure objects travel to the browser as JSON and Plotly.js renders them. The comparison of browser-held runs remains a client-built graph because that history exists only in browser memory and is cleared by reloading.
 
-The [verification script](../scripts/check_lab5.py) passed 25 live HTTP checks. It checked the existing pages, new page shells, API documentation, locally served Plotly.js, statistical responses, algorithm metadata and expected 404/422 errors. It evaluated four model settings under both validation methods, independently recounted each confusion matrix and recomputed all five metrics from the country predictions. The evidence includes the exact requests, results and misclassified countries; large Plotly templates are replaced with compact figure metadata.
+The [verification script](../scripts/check_lab5.py) passed 28 live HTTP checks. It checked the existing pages, new page shells, API documentation, locally served Plotly.js, statistical responses, algorithm metadata and expected 404/422 errors, including oversized integers and the lower threshold limit. It evaluated four model settings under both validation methods, independently recounted each confusion matrix and recomputed all five metrics from the country predictions. The evidence includes the exact requests, results and misclassified countries; large Plotly templates are replaced with compact figure metadata.
 
 With the project's Python environment active and the local database and web server running, reproduce the checks with:
 
@@ -112,6 +112,8 @@ npm test
 
 The HTTP check reads existing observations and evaluates models in memory. It does not import data, update database rows or persist experiments.
 
-Final verification on 2026-12-02: **207 Python tests passed**, including both opt-in legacy integration tests in temporary PostgreSQL schemas; **26 JavaScript tests passed**; Ruff and dependency checks passed. Browser checks confirmed the real scatter plot and tables, metadata-generated KNN/SVM controls, four LOO runs, parameter changes, comparison selection and no classification-page console errors. The screenshots above show those real browser results.
+Final verification on 2026-12-02: **218 Python tests passed**, including both opt-in legacy integration tests in temporary PostgreSQL schemas; **29 JavaScript tests passed**; Ruff and dependency checks passed. Browser checks confirmed the real scatter plot and tables, metadata-generated KNN/SVM controls, four LOO runs, parameter changes, comparison selection and no classification-page console errors. The screenshots above show those real browser results.
 
 The [database check](evidence/lab5-database-check.json) confirmed unchanged production data: 4,309 observations, 335 retained outlier flags, 36 import logs, 20 observed countries and zero duplicate keys. Schema revision remains `0002`.
+
+A follow-up review against Tasks 5.1–5.5 found no omitted mandatory feature. It reproduced two uncovered input defects: huge integer parameters caused HTTP 500, and a required field inside collapsed settings stayed hidden when native validation blocked submission. Both were corrected with failing-before/passing-after regression tests; browser verification confirmed that the invalid field is revealed and focused, and that evaluation succeeds after correction. The threshold limits now agree across HTML, JavaScript, the API schema and the service. Statistical estimates and all eight model evaluations remain unchanged.
