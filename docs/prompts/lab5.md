@@ -40,3 +40,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `app/analysis_domain.py`, `app/errors.py`, `app/repositories/analysis_repository.py`, PostgreSQL repository tests, and the checked plan.
 - Commit: `Lab 5: aggregate source-specific country means for analysis`.
 - Changes: keep provider-specific mortality series separate; use BTSX only and retain year coverage. No manual student code edits reported.
+
+### Statistical service
+
+- Result: statistical domain types, `app/services/analysis_service.py`, known-answer fake-repository tests, SciPy and statsmodels requirements.
+- Commit: `Lab 5: test vaccination mortality correlations and adjusted regression`.
+- Changes: the simple and adjusted regressions share a complete-case sample; GDP PPP uses log10; report confidence intervals, p-values, R², exclusions and available-year counts. Constant data, collinear controls and insufficient samples are rejected. No manual student code edits reported.
