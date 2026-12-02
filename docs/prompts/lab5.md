@@ -52,3 +52,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `app/ml/` domain values, baseline/KNN/SVM metadata and constructors, parameter validation, fixed-order binary metrics, library tests, and scikit-learn requirement.
 - Commit: `Lab 5: describe two classifiers and verify binary evaluation metrics`.
 - Changes: unknown parameter names, booleans and non-finite numeric values are rejected; an undefined metric is `None`, not zero. Both algorithms are described once for later reuse by API and UI. No manual student code edits reported.
+
+### Leakage-free classification service
+
+- Result: `app/services/classification_service.py`, synthetic country fixtures, service tests and extended architecture checks.
+- Commit: `Lab 5: validate country classification with training-fold preprocessing`.
+- Changes: fixed 50% reduction target; one sample per country; training-only imputation/scaling; holdout and leave-one-out; class and neighbour-count guards; explicit exclusions and coverage warnings. Synthetic learning tests do not imply real-data performance. No manual student code edits reported.

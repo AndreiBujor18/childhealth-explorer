@@ -31,7 +31,8 @@ def violations(paths, forbidden):
 
 
 def test_lower_layers_never_import_presentation_or_wiring():
-    files = [APP / 'domain.py', *(APP / 'repositories').rglob('*.py'), *(APP / 'services').rglob('*.py')]
+    files = [APP / 'domain.py', APP / 'analysis_domain.py', *(APP / 'ml').rglob('*.py'),
+             *(APP / 'repositories').rglob('*.py'), *(APP / 'services').rglob('*.py')]
     errors = violations(files, ('fastapi', 'app.controllers', 'app.dependencies'))
     assert not errors, '\n'.join(errors)
 
@@ -40,7 +41,13 @@ def test_presentation_and_services_do_not_query_or_open_database():
     presentation = [*(APP / 'controllers').rglob('*.py'), APP / 'views.py']
     errors = violations(presentation, ('sqlalchemy', 'app.database', 'app.repositories', 'app.models', 'etl'))
     errors += violations((APP / 'services').rglob('*.py'), ('sqlalchemy', 'app.database'))
+    errors += violations((APP / 'ml').rglob('*.py'), ('sqlalchemy', 'app.database', 'app.repositories'))
     assert not errors, '\n'.join(errors)
+
+
+def test_statistics_and_ml_never_build_presentation_figures():
+    files = [*(APP / 'services').rglob('*.py'), *(APP / 'ml').rglob('*.py')]
+    assert not violations(files, ('plotly', 'app.views'))
 
 
 def test_repositories_do_not_commit_or_rollback():
