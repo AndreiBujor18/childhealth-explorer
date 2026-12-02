@@ -1,0 +1,2452 @@
+{
+  "verified_at": "2026-12-02T16:48:55.257443+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "passed": 25,
+  "requests": [
+    {
+      "name": "SSR observation browser",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "name": "Lab 4 period averages",
+      "method": "GET",
+      "path": "/period-averages",
+      "status": 200
+    },
+    {
+      "name": "Statistics shell",
+      "method": "GET",
+      "path": "/analysis",
+      "status": 200
+    },
+    {
+      "name": "Classification shell",
+      "method": "GET",
+      "path": "/classification",
+      "status": 200
+    },
+    {
+      "name": "Interactive API documentation",
+      "method": "GET",
+      "path": "/api/docs",
+      "status": 200
+    },
+    {
+      "name": "JSON-only OpenAPI paths",
+      "method": "GET",
+      "path": "/api/openapi.json",
+      "status": 200
+    },
+    {
+      "name": "Locally bundled Plotly.js",
+      "method": "GET",
+      "path": "/assets/plotly.js",
+      "status": 200
+    },
+    {
+      "name": "Real statistical relationship",
+      "method": "GET",
+      "path": "/api/analysis/relationship",
+      "status": 200
+    },
+    {
+      "name": "Unknown indicator",
+      "method": "GET",
+      "path": "/api/analysis/relationship?x_code=UNKNOWN",
+      "status": 404,
+      "response": {
+        "detail": "Unknown indicator 'UNKNOWN'."
+      }
+    },
+    {
+      "name": "Reversed statistics years",
+      "method": "GET",
+      "path": "/api/analysis/relationship?first_year=2020&last_year=2019",
+      "status": 422,
+      "response": {
+        "detail": "Years must be ordered and between 1900 and 2100."
+      }
+    },
+    {
+      "name": "Duplicate statistics indicators",
+      "method": "GET",
+      "path": "/api/analysis/relationship?x_code=SH.DYN.MORT",
+      "status": 422,
+      "response": {
+        "detail": "Select different indicators for x, y and the optional control."
+      }
+    },
+    {
+      "name": "Algorithm parameter metadata",
+      "method": "GET",
+      "path": "/api/ml/algorithms",
+      "status": 200
+    },
+    {
+      "name": "holdout: Baseline",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 200,
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "baseline",
+        "parameters": {},
+        "validation": "holdout"
+      }
+    },
+    {
+      "name": "holdout: KNN k=1",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 200,
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "knn",
+        "parameters": {
+          "k": 1
+        },
+        "validation": "holdout"
+      }
+    },
+    {
+      "name": "holdout: KNN k=5",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 200,
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "knn",
+        "parameters": {
+          "k": 5
+        },
+        "validation": "holdout"
+      }
+    },
+    {
+      "name": "holdout: SVM",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 200,
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "svm",
+        "parameters": {},
+        "validation": "holdout"
+      }
+    },
+    {
+      "name": "loo: Baseline",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 200,
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "baseline",
+        "parameters": {},
+        "validation": "loo"
+      }
+    },
+    {
+      "name": "loo: KNN k=1",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 200,
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "knn",
+        "parameters": {
+          "k": 1
+        },
+        "validation": "loo"
+      }
+    },
+    {
+      "name": "loo: KNN k=5",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 200,
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "knn",
+        "parameters": {
+          "k": 5
+        },
+        "validation": "loo"
+      }
+    },
+    {
+      "name": "loo: SVM",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 200,
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "svm",
+        "parameters": {},
+        "validation": "loo"
+      }
+    },
+    {
+      "name": "Unknown algorithm",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 404,
+      "request": {
+        "algorithm": "unknown"
+      },
+      "response": {
+        "detail": "Unknown classification algorithm 'unknown'."
+      }
+    },
+    {
+      "name": "Zero KNN neighbours",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 422,
+      "request": {
+        "algorithm": "knn",
+        "parameters": {
+          "k": 0
+        }
+      },
+      "response": {
+        "detail": "k must be between 1 and 25."
+      }
+    },
+    {
+      "name": "KNN exceeds smallest fold",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 422,
+      "request": {
+        "algorithm": "knn",
+        "parameters": {
+          "k": 25
+        }
+      },
+      "response": {
+        "detail": "k must not exceed the smallest training fold (15 countries)."
+      }
+    },
+    {
+      "name": "Overlapping feature and outcome periods",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 422,
+      "request": {
+        "algorithm": "knn",
+        "last_year": 2015
+      },
+      "response": {
+        "detail": "The feature period must end before the outcome period begins."
+      }
+    },
+    {
+      "name": "Unknown request field",
+      "method": "POST",
+      "path": "/api/ml/classification/evaluations",
+      "status": 422,
+      "request": {
+        "algorithm": "knn",
+        "unexpected": true
+      },
+      "response": {
+        "detail": [
+          {
+            "type": "extra_forbidden",
+            "loc": [
+              "body",
+              "unexpected"
+            ],
+            "msg": "Extra inputs are not permitted"
+          }
+        ]
+      }
+    }
+  ],
+  "statistics": {
+    "query": {
+      "x_code": "IM_MCV1",
+      "y_code": "SH.DYN.MORT",
+      "first_year": 2015,
+      "last_year": 2019,
+      "control_code": "NY.GDP.PCAP.PP.KD"
+    },
+    "x_indicator": {
+      "code": "IM_MCV1",
+      "name": "First-dose measles vaccination coverage",
+      "unit": "%"
+    },
+    "y_indicator": {
+      "code": "SH.DYN.MORT",
+      "name": "Under-five mortality",
+      "unit": "per 1,000 live births"
+    },
+    "control_indicator": {
+      "code": "NY.GDP.PCAP.PP.KD",
+      "name": "GDP per capita, PPP",
+      "unit": "constant 2021 international $"
+    },
+    "sample_size": 20,
+    "points": [
+      {
+        "country_iso3": "AUS",
+        "country_name": "Australia",
+        "region": "East Asia & Pacific",
+        "x": 94.4,
+        "y": 3.82,
+        "control": 4.755856979134166,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 7.996375687310319,
+        "fitted_adjusted": 0.21474479476776842
+      },
+      {
+        "country_iso3": "BRA",
+        "country_name": "Brazil",
+        "region": "Latin America & Caribbean",
+        "x": 92.2,
+        "y": 15.68,
+        "control": 4.253526254444696,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 13.433473040854494,
+        "fitted_adjusted": 19.84804657039073
+      },
+      {
+        "country_iso3": "BGR",
+        "country_name": "Bulgaria",
+        "region": "Europe & Central Asia",
+        "x": 93.2,
+        "y": 7.38,
+        "control": 4.427265226524943,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 10.962065152879887,
+        "fitted_adjusted": 12.587527364233589
+      },
+      {
+        "country_iso3": "CAN",
+        "country_name": "Canada",
+        "region": "North America",
+        "x": 89.6,
+        "y": 5.24,
+        "control": 4.75251028565527,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 19.859133549588535,
+        "fitted_adjusted": 9.752966770899318
+      },
+      {
+        "country_iso3": "EGY",
+        "country_name": "Egypt, Arab Rep.",
+        "region": "Middle East, North Africa, Afghanistan & Pakistan",
+        "x": 94.0,
+        "y": 25.62,
+        "control": 4.15036567776776,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 8.984938842500185,
+        "fitted_adjusted": 19.45324362131719
+      },
+      {
+        "country_iso3": "FRA",
+        "country_name": "France",
+        "region": "Europe & Central Asia",
+        "x": 90.8,
+        "y": 4.2,
+        "control": 4.715287915152856,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 16.893444084018995,
+        "fitted_adjusted": 8.528247985883542
+      },
+      {
+        "country_iso3": "DEU",
+        "country_name": "Germany",
+        "region": "Europe & Central Asia",
+        "x": 97.0,
+        "y": 3.82,
+        "control": 4.788973997537613,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 1.5707151785763074,
+        "fitted_adjusted": -5.905777992138628
+      },
+      {
+        "country_iso3": "IND",
+        "country_name": "India",
+        "region": "South Asia",
+        "x": 90.6,
+        "y": 39.16,
+        "control": 3.849464388896553,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 17.387725661613928,
+        "fitted_adjusted": 35.30710845820389
+      },
+      {
+        "country_iso3": "IDN",
+        "country_name": "Indonesia",
+        "region": "East Asia & Pacific",
+        "x": 88.4,
+        "y": 23.9,
+        "control": 4.071925551609952,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 22.824823015158074,
+        "fitted_adjusted": 32.85261842718494
+      },
+      {
+        "country_iso3": "JPN",
+        "country_name": "Japan",
+        "region": "East Asia & Pacific",
+        "x": 96.4,
+        "y": 2.62,
+        "control": 4.657816013164242,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 3.053559911361077,
+        "fitted_adjusted": -0.7292529470941899
+      },
+      {
+        "country_iso3": "KEN",
+        "country_name": "Kenya",
+        "region": "Sub-Saharan Africa",
+        "x": 91.4,
+        "y": 44.68,
+        "control": 3.6899509411396276,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 15.410599351234197,
+        "fitted_adjusted": 38.59552231310709
+      },
+      {
+        "country_iso3": "MEX",
+        "country_name": "Mexico",
+        "region": "Latin America & Caribbean",
+        "x": 88.2,
+        "y": 15.8,
+        "control": 4.33632631570426,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 23.319104592753007,
+        "fitted_adjusted": 25.18826940177292
+      },
+      {
+        "country_iso3": "NGA",
+        "country_name": "Nigeria",
+        "region": "Sub-Saharan Africa",
+        "x": 51.6,
+        "y": 117.4,
+        "control": 3.9299085868801353,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 113.77263329262423,
+        "fitted_adjusted": 109.5249881844398
+      },
+      {
+        "country_iso3": "POL",
+        "country_name": "Poland",
+        "region": "Europe & Central Asia",
+        "x": 94.4,
+        "y": 4.66,
+        "control": 4.540109910596661,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 7.996375687310319,
+        "fitted_adjusted": 6.7895649818774455
+      },
+      {
+        "country_iso3": "ROU",
+        "country_name": "Romania",
+        "region": "Europe & Central Asia",
+        "x": 87.8,
+        "y": 7.94,
+        "control": 4.514420319668174,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 24.307667747942872,
+        "fitted_adjusted": 20.547266556610435
+      },
+      {
+        "country_iso3": "ZAF",
+        "country_name": "South Africa",
+        "region": "Sub-Saharan Africa",
+        "x": 83.0,
+        "y": 35.98,
+        "control": 4.161504470861191,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 36.17042561022106,
+        "fitted_adjusted": 40.73849232473761
+      },
+      {
+        "country_iso3": "ESP",
+        "country_name": "Spain",
+        "region": "Europe & Central Asia",
+        "x": 97.4,
+        "y": 3.24,
+        "control": 4.655131337881931,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 0.5821520233864419,
+        "fitted_adjusted": -2.613320153111099
+      },
+      {
+        "country_iso3": "SWE",
+        "country_name": "Sweden",
+        "region": "Europe & Central Asia",
+        "x": 97.2,
+        "y": 2.76,
+        "control": 4.777252834258862,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 1.0764336009813746,
+        "fitted_adjusted": -5.941755796540005
+      },
+      {
+        "country_iso3": "GBR",
+        "country_name": "United Kingdom",
+        "region": "Europe & Central Asia",
+        "x": 92.0,
+        "y": 4.42,
+        "control": 4.71669997008654,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 13.927754618449427,
+        "fitted_adjusted": 6.126157929978449
+      },
+      {
+        "country_iso3": "USA",
+        "country_name": "United States",
+        "region": "North America",
+        "x": 91.4,
+        "y": 6.62,
+        "control": 4.822700988720873,
+        "x_available_years": 5,
+        "y_available_years": 5,
+        "control_available_years": 5,
+        "fitted": 15.410599351234197,
+        "fitted_adjusted": 4.075341203476179
+      }
+    ],
+    "excluded": [],
+    "pearson": {
+      "value": -0.9013968440031829,
+      "p_value": 5.8229602215866305e-08
+    },
+    "spearman": {
+      "value": -0.7388032137860706,
+      "p_value": 0.00019864890405770337
+    },
+    "simple_regression": {
+      "intercept": 241.29728031211482,
+      "slope": -2.4714078879746237,
+      "ci_low": -3.05928137238007,
+      "ci_high": -1.8835344035691777,
+      "p_value": 5.822960221586499e-08,
+      "r_squared": 0.812516270378899,
+      "control_coefficient": null
+    },
+    "adjusted_regression": {
+      "intercept": 330.7271463486221,
+      "slope": -1.9658817927068823,
+      "ci_low": -2.3557478498542235,
+      "ci_high": -1.5760157355595414,
+      "p_value": 6.20169258985371e-09,
+      "r_squared": 0.9391250253584839,
+      "control_coefficient": -30.474667543242784
+    },
+    "log10_codes": [
+      "NY.GDP.PCAP.PP.KD"
+    ],
+    "figure_summary": {
+      "trace_types": [
+        "scatter",
+        "scatter",
+        "scatter"
+      ],
+      "trace_names": [
+        "Countries",
+        "Simple regression",
+        "Adjusted fit · control held at median"
+      ],
+      "x_axis_title": "First-dose measles vaccination coverage (%)",
+      "y_axis_title": "Under-five mortality (per 1,000 live births)",
+      "trace_count": 3
+    }
+  },
+  "algorithm_metadata": [
+    {
+      "name": "baseline",
+      "label": "Majority baseline",
+      "description": "Always predicts the most frequent class in the training data.",
+      "parameters": []
+    },
+    {
+      "name": "knn",
+      "label": "K-nearest neighbours",
+      "description": "Predicts from countries with the nearest early-period feature values.",
+      "parameters": [
+        {
+          "name": "k",
+          "label": "Neighbours (k)",
+          "type": "integer",
+          "default": 3,
+          "help": "Number of training countries that vote. Must fit every training fold.",
+          "minimum": 1,
+          "maximum": 25,
+          "choices": []
+        },
+        {
+          "name": "weights",
+          "label": "Voting weights",
+          "type": "choice",
+          "default": "uniform",
+          "help": "Uniform gives each neighbour one vote; distance favours closer neighbours.",
+          "minimum": null,
+          "maximum": null,
+          "choices": [
+            "uniform",
+            "distance"
+          ]
+        },
+        {
+          "name": "metric",
+          "label": "Distance metric",
+          "type": "choice",
+          "default": "euclidean",
+          "help": "Euclidean measures straight-line distance; Manhattan sums absolute differences.",
+          "minimum": null,
+          "maximum": null,
+          "choices": [
+            "euclidean",
+            "manhattan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "svm",
+      "label": "Support vector machine",
+      "description": "Separates the outcome classes using a linear or radial-basis decision boundary.",
+      "parameters": [
+        {
+          "name": "C",
+          "label": "Regularisation (C)",
+          "type": "number",
+          "default": 1.0,
+          "help": "Smaller values allow more training errors in exchange for a wider margin.",
+          "minimum": 0.001,
+          "maximum": 1000,
+          "choices": []
+        },
+        {
+          "name": "kernel",
+          "label": "Kernel",
+          "type": "choice",
+          "default": "rbf",
+          "help": "Linear uses a straight boundary; RBF can describe curved boundaries.",
+          "minimum": null,
+          "maximum": null,
+          "choices": [
+            "linear",
+            "rbf"
+          ]
+        },
+        {
+          "name": "gamma",
+          "label": "RBF coefficient",
+          "type": "choice",
+          "default": "scale",
+          "help": "Scale accounts for training-feature variance; auto uses 1 / number of features. Ignored by the linear kernel.",
+          "minimum": null,
+          "maximum": null,
+          "choices": [
+            "scale",
+            "auto"
+          ]
+        }
+      ]
+    }
+  ],
+  "classification_runs": [
+    {
+      "label": "Baseline",
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "baseline",
+        "parameters": {},
+        "validation": "holdout"
+      },
+      "result": {
+        "settings": {
+          "algorithm": "baseline",
+          "parameters": {},
+          "validation": "holdout",
+          "first_year": 2000,
+          "last_year": 2004,
+          "outcome_first_year": 2015,
+          "outcome_last_year": 2019,
+          "reduction_threshold_percent": 50.0,
+          "test_size": 0.25,
+          "random_state": 42,
+          "scale": true,
+          "imputation": "median"
+        },
+        "sample_count": 20,
+        "training_count": 15,
+        "evaluated_count": 5,
+        "class_counts": [
+          15,
+          5
+        ],
+        "feature_names": [
+          "Measles vaccination (%)",
+          "log10 GDP per capita, PPP",
+          "Health expenditure (% GDP)"
+        ],
+        "partially_missing_count": 0,
+        "exclusions": [],
+        "confusion_matrix": [
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "metrics": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "negative_predictive_value": 0.8,
+          "accuracy": 0.8
+        },
+        "predictions": [
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "DEU",
+            "country_name": "Germany",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 25.390625000000007
+          },
+          {
+            "country_iso3": "FRA",
+            "country_name": "France",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 17.32283464566929
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 45.04716981132076
+          }
+        ],
+        "warnings": [
+          "Retrospective country-level association; this does not establish causation.",
+          "Changing the seed or threshold after inspecting scores can overstate performance.",
+          "Few countries are available; scores can change substantially with the split."
+        ],
+        "independently_recomputed_metrics": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "negative_predictive_value": 0.8,
+          "accuracy": 0.8
+        },
+        "misclassified_countries": [
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          }
+        ],
+        "figure_summary": {
+          "trace_types": [
+            "heatmap"
+          ],
+          "trace_names": [
+            null
+          ],
+          "x_axis_title": "Predicted class",
+          "y_axis_title": "Actual class",
+          "trace_count": 1
+        }
+      }
+    },
+    {
+      "label": "KNN k=1",
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "knn",
+        "parameters": {
+          "k": 1
+        },
+        "validation": "holdout"
+      },
+      "result": {
+        "settings": {
+          "algorithm": "knn",
+          "parameters": {
+            "k": 1,
+            "weights": "uniform",
+            "metric": "euclidean"
+          },
+          "validation": "holdout",
+          "first_year": 2000,
+          "last_year": 2004,
+          "outcome_first_year": 2015,
+          "outcome_last_year": 2019,
+          "reduction_threshold_percent": 50.0,
+          "test_size": 0.25,
+          "random_state": 42,
+          "scale": true,
+          "imputation": "median"
+        },
+        "sample_count": 20,
+        "training_count": 15,
+        "evaluated_count": 5,
+        "class_counts": [
+          15,
+          5
+        ],
+        "feature_names": [
+          "Measles vaccination (%)",
+          "log10 GDP per capita, PPP",
+          "Health expenditure (% GDP)"
+        ],
+        "partially_missing_count": 0,
+        "exclusions": [],
+        "confusion_matrix": [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "metrics": {
+          "sensitivity": 0.0,
+          "specificity": 0.5,
+          "precision": 0.0,
+          "negative_predictive_value": 0.6666666666666666,
+          "accuracy": 0.4
+        },
+        "predictions": [
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "DEU",
+            "country_name": "Germany",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 25.390625000000007
+          },
+          {
+            "country_iso3": "FRA",
+            "country_name": "France",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 17.32283464566929
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 45.04716981132076
+          }
+        ],
+        "warnings": [
+          "Retrospective country-level association; this does not establish causation.",
+          "Changing the seed or threshold after inspecting scores can overstate performance.",
+          "Few countries are available; scores can change substantially with the split."
+        ],
+        "independently_recomputed_metrics": {
+          "sensitivity": 0.0,
+          "specificity": 0.5,
+          "precision": 0.0,
+          "negative_predictive_value": 0.6666666666666666,
+          "accuracy": 0.4
+        },
+        "misclassified_countries": [
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 45.04716981132076
+          }
+        ],
+        "figure_summary": {
+          "trace_types": [
+            "heatmap"
+          ],
+          "trace_names": [
+            null
+          ],
+          "x_axis_title": "Predicted class",
+          "y_axis_title": "Actual class",
+          "trace_count": 1
+        }
+      }
+    },
+    {
+      "label": "KNN k=5",
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "knn",
+        "parameters": {
+          "k": 5
+        },
+        "validation": "holdout"
+      },
+      "result": {
+        "settings": {
+          "algorithm": "knn",
+          "parameters": {
+            "k": 5,
+            "weights": "uniform",
+            "metric": "euclidean"
+          },
+          "validation": "holdout",
+          "first_year": 2000,
+          "last_year": 2004,
+          "outcome_first_year": 2015,
+          "outcome_last_year": 2019,
+          "reduction_threshold_percent": 50.0,
+          "test_size": 0.25,
+          "random_state": 42,
+          "scale": true,
+          "imputation": "median"
+        },
+        "sample_count": 20,
+        "training_count": 15,
+        "evaluated_count": 5,
+        "class_counts": [
+          15,
+          5
+        ],
+        "feature_names": [
+          "Measles vaccination (%)",
+          "log10 GDP per capita, PPP",
+          "Health expenditure (% GDP)"
+        ],
+        "partially_missing_count": 0,
+        "exclusions": [],
+        "confusion_matrix": [
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "metrics": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "negative_predictive_value": 0.8,
+          "accuracy": 0.8
+        },
+        "predictions": [
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "DEU",
+            "country_name": "Germany",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 25.390625000000007
+          },
+          {
+            "country_iso3": "FRA",
+            "country_name": "France",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 17.32283464566929
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 45.04716981132076
+          }
+        ],
+        "warnings": [
+          "Retrospective country-level association; this does not establish causation.",
+          "Changing the seed or threshold after inspecting scores can overstate performance.",
+          "Few countries are available; scores can change substantially with the split."
+        ],
+        "independently_recomputed_metrics": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "negative_predictive_value": 0.8,
+          "accuracy": 0.8
+        },
+        "misclassified_countries": [
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          }
+        ],
+        "figure_summary": {
+          "trace_types": [
+            "heatmap"
+          ],
+          "trace_names": [
+            null
+          ],
+          "x_axis_title": "Predicted class",
+          "y_axis_title": "Actual class",
+          "trace_count": 1
+        }
+      }
+    },
+    {
+      "label": "SVM",
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "svm",
+        "parameters": {},
+        "validation": "holdout"
+      },
+      "result": {
+        "settings": {
+          "algorithm": "svm",
+          "parameters": {
+            "C": 1.0,
+            "kernel": "rbf",
+            "gamma": "scale"
+          },
+          "validation": "holdout",
+          "first_year": 2000,
+          "last_year": 2004,
+          "outcome_first_year": 2015,
+          "outcome_last_year": 2019,
+          "reduction_threshold_percent": 50.0,
+          "test_size": 0.25,
+          "random_state": 42,
+          "scale": true,
+          "imputation": "median"
+        },
+        "sample_count": 20,
+        "training_count": 15,
+        "evaluated_count": 5,
+        "class_counts": [
+          15,
+          5
+        ],
+        "feature_names": [
+          "Measles vaccination (%)",
+          "log10 GDP per capita, PPP",
+          "Health expenditure (% GDP)"
+        ],
+        "partially_missing_count": 0,
+        "exclusions": [],
+        "confusion_matrix": [
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "metrics": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "negative_predictive_value": 0.8,
+          "accuracy": 0.8
+        },
+        "predictions": [
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "DEU",
+            "country_name": "Germany",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 25.390625000000007
+          },
+          {
+            "country_iso3": "FRA",
+            "country_name": "France",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 17.32283464566929
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 45.04716981132076
+          }
+        ],
+        "warnings": [
+          "Retrospective country-level association; this does not establish causation.",
+          "Changing the seed or threshold after inspecting scores can overstate performance.",
+          "Few countries are available; scores can change substantially with the split."
+        ],
+        "independently_recomputed_metrics": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "negative_predictive_value": 0.8,
+          "accuracy": 0.8
+        },
+        "misclassified_countries": [
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          }
+        ],
+        "figure_summary": {
+          "trace_types": [
+            "heatmap"
+          ],
+          "trace_names": [
+            null
+          ],
+          "x_axis_title": "Predicted class",
+          "y_axis_title": "Actual class",
+          "trace_count": 1
+        }
+      }
+    },
+    {
+      "label": "Baseline",
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "baseline",
+        "parameters": {},
+        "validation": "loo"
+      },
+      "result": {
+        "settings": {
+          "algorithm": "baseline",
+          "parameters": {},
+          "validation": "loo",
+          "first_year": 2000,
+          "last_year": 2004,
+          "outcome_first_year": 2015,
+          "outcome_last_year": 2019,
+          "reduction_threshold_percent": 50.0,
+          "test_size": 0.25,
+          "random_state": 42,
+          "scale": true,
+          "imputation": "median"
+        },
+        "sample_count": 20,
+        "training_count": 19,
+        "evaluated_count": 20,
+        "class_counts": [
+          15,
+          5
+        ],
+        "feature_names": [
+          "Measles vaccination (%)",
+          "log10 GDP per capita, PPP",
+          "Health expenditure (% GDP)"
+        ],
+        "partially_missing_count": 0,
+        "exclusions": [],
+        "confusion_matrix": [
+          [
+            15,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "metrics": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "negative_predictive_value": 0.75,
+          "accuracy": 0.75
+        },
+        "predictions": [
+          {
+            "country_iso3": "AUS",
+            "country_name": "Australia",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 36.333333333333336
+          },
+          {
+            "country_iso3": "BGR",
+            "country_name": "Bulgaria",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.58490566037736
+          },
+          {
+            "country_iso3": "BRA",
+            "country_name": "Brazil",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 48.148148148148145
+          },
+          {
+            "country_iso3": "CAN",
+            "country_name": "Canada",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 15.210355987055008
+          },
+          {
+            "country_iso3": "DEU",
+            "country_name": "Germany",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 25.390625000000007
+          },
+          {
+            "country_iso3": "EGY",
+            "country_name": "Egypt, Arab Rep.",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 40.02808988764045
+          },
+          {
+            "country_iso3": "ESP",
+            "country_name": "Spain",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 36.96498054474707
+          },
+          {
+            "country_iso3": "FRA",
+            "country_name": "France",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 17.32283464566929
+          },
+          {
+            "country_iso3": "GBR",
+            "country_name": "United Kingdom",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 29.841269841269842
+          },
+          {
+            "country_iso3": "IDN",
+            "country_name": "Indonesia",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 50.270495214315446
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "JPN",
+            "country_name": "Japan",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.019230769230774
+          },
+          {
+            "country_iso3": "KEN",
+            "country_name": "Kenya",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 47.82811770200841
+          },
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "NGA",
+            "country_name": "Nigeria",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 28.458257160268126
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 45.04716981132076
+          },
+          {
+            "country_iso3": "ROU",
+            "country_name": "Romania",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 60.84812623274162
+          },
+          {
+            "country_iso3": "SWE",
+            "country_name": "Sweden",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 29.94923857868021
+          },
+          {
+            "country_iso3": "USA",
+            "country_name": "United States",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 19.464720194647207
+          },
+          {
+            "country_iso3": "ZAF",
+            "country_name": "South Africa",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.004179728317666
+          }
+        ],
+        "warnings": [
+          "Retrospective country-level association; this does not establish causation.",
+          "Changing the seed or threshold after inspecting scores can overstate performance.",
+          "Few countries are available; scores can change substantially with the split."
+        ],
+        "independently_recomputed_metrics": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "precision": null,
+          "negative_predictive_value": 0.75,
+          "accuracy": 0.75
+        },
+        "misclassified_countries": [
+          {
+            "country_iso3": "BGR",
+            "country_name": "Bulgaria",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.58490566037736
+          },
+          {
+            "country_iso3": "IDN",
+            "country_name": "Indonesia",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 50.270495214315446
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "ROU",
+            "country_name": "Romania",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 60.84812623274162
+          },
+          {
+            "country_iso3": "ZAF",
+            "country_name": "South Africa",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.004179728317666
+          }
+        ],
+        "figure_summary": {
+          "trace_types": [
+            "heatmap"
+          ],
+          "trace_names": [
+            null
+          ],
+          "x_axis_title": "Predicted class",
+          "y_axis_title": "Actual class",
+          "trace_count": 1
+        }
+      }
+    },
+    {
+      "label": "KNN k=1",
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "knn",
+        "parameters": {
+          "k": 1
+        },
+        "validation": "loo"
+      },
+      "result": {
+        "settings": {
+          "algorithm": "knn",
+          "parameters": {
+            "k": 1,
+            "weights": "uniform",
+            "metric": "euclidean"
+          },
+          "validation": "loo",
+          "first_year": 2000,
+          "last_year": 2004,
+          "outcome_first_year": 2015,
+          "outcome_last_year": 2019,
+          "reduction_threshold_percent": 50.0,
+          "test_size": 0.25,
+          "random_state": 42,
+          "scale": true,
+          "imputation": "median"
+        },
+        "sample_count": 20,
+        "training_count": 19,
+        "evaluated_count": 20,
+        "class_counts": [
+          15,
+          5
+        ],
+        "feature_names": [
+          "Measles vaccination (%)",
+          "log10 GDP per capita, PPP",
+          "Health expenditure (% GDP)"
+        ],
+        "partially_missing_count": 0,
+        "exclusions": [],
+        "confusion_matrix": [
+          [
+            10,
+            5
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "metrics": {
+          "sensitivity": 0.2,
+          "specificity": 0.6666666666666666,
+          "precision": 0.16666666666666666,
+          "negative_predictive_value": 0.7142857142857143,
+          "accuracy": 0.55
+        },
+        "predictions": [
+          {
+            "country_iso3": "AUS",
+            "country_name": "Australia",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 36.333333333333336
+          },
+          {
+            "country_iso3": "BGR",
+            "country_name": "Bulgaria",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.58490566037736
+          },
+          {
+            "country_iso3": "BRA",
+            "country_name": "Brazil",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 48.148148148148145
+          },
+          {
+            "country_iso3": "CAN",
+            "country_name": "Canada",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 15.210355987055008
+          },
+          {
+            "country_iso3": "DEU",
+            "country_name": "Germany",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 25.390625000000007
+          },
+          {
+            "country_iso3": "EGY",
+            "country_name": "Egypt, Arab Rep.",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 40.02808988764045
+          },
+          {
+            "country_iso3": "ESP",
+            "country_name": "Spain",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 36.96498054474707
+          },
+          {
+            "country_iso3": "FRA",
+            "country_name": "France",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 17.32283464566929
+          },
+          {
+            "country_iso3": "GBR",
+            "country_name": "United Kingdom",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 29.841269841269842
+          },
+          {
+            "country_iso3": "IDN",
+            "country_name": "Indonesia",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 50.270495214315446
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "JPN",
+            "country_name": "Japan",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.019230769230774
+          },
+          {
+            "country_iso3": "KEN",
+            "country_name": "Kenya",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 47.82811770200841
+          },
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "NGA",
+            "country_name": "Nigeria",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 28.458257160268126
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 45.04716981132076
+          },
+          {
+            "country_iso3": "ROU",
+            "country_name": "Romania",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 60.84812623274162
+          },
+          {
+            "country_iso3": "SWE",
+            "country_name": "Sweden",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 29.94923857868021
+          },
+          {
+            "country_iso3": "USA",
+            "country_name": "United States",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 19.464720194647207
+          },
+          {
+            "country_iso3": "ZAF",
+            "country_name": "South Africa",
+            "actual": 1,
+            "predicted": 1,
+            "reduction_percent": 53.004179728317666
+          }
+        ],
+        "warnings": [
+          "Retrospective country-level association; this does not establish causation.",
+          "Changing the seed or threshold after inspecting scores can overstate performance.",
+          "Few countries are available; scores can change substantially with the split."
+        ],
+        "independently_recomputed_metrics": {
+          "sensitivity": 0.2,
+          "specificity": 0.6666666666666666,
+          "precision": 0.16666666666666666,
+          "negative_predictive_value": 0.7142857142857143,
+          "accuracy": 0.55
+        },
+        "misclassified_countries": [
+          {
+            "country_iso3": "BGR",
+            "country_name": "Bulgaria",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.58490566037736
+          },
+          {
+            "country_iso3": "BRA",
+            "country_name": "Brazil",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 48.148148148148145
+          },
+          {
+            "country_iso3": "EGY",
+            "country_name": "Egypt, Arab Rep.",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 40.02808988764045
+          },
+          {
+            "country_iso3": "IDN",
+            "country_name": "Indonesia",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 50.270495214315446
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "KEN",
+            "country_name": "Kenya",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 47.82811770200841
+          },
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "NGA",
+            "country_name": "Nigeria",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 28.458257160268126
+          },
+          {
+            "country_iso3": "ROU",
+            "country_name": "Romania",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 60.84812623274162
+          }
+        ],
+        "figure_summary": {
+          "trace_types": [
+            "heatmap"
+          ],
+          "trace_names": [
+            null
+          ],
+          "x_axis_title": "Predicted class",
+          "y_axis_title": "Actual class",
+          "trace_count": 1
+        }
+      }
+    },
+    {
+      "label": "KNN k=5",
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "knn",
+        "parameters": {
+          "k": 5
+        },
+        "validation": "loo"
+      },
+      "result": {
+        "settings": {
+          "algorithm": "knn",
+          "parameters": {
+            "k": 5,
+            "weights": "uniform",
+            "metric": "euclidean"
+          },
+          "validation": "loo",
+          "first_year": 2000,
+          "last_year": 2004,
+          "outcome_first_year": 2015,
+          "outcome_last_year": 2019,
+          "reduction_threshold_percent": 50.0,
+          "test_size": 0.25,
+          "random_state": 42,
+          "scale": true,
+          "imputation": "median"
+        },
+        "sample_count": 20,
+        "training_count": 19,
+        "evaluated_count": 20,
+        "class_counts": [
+          15,
+          5
+        ],
+        "feature_names": [
+          "Measles vaccination (%)",
+          "log10 GDP per capita, PPP",
+          "Health expenditure (% GDP)"
+        ],
+        "partially_missing_count": 0,
+        "exclusions": [],
+        "confusion_matrix": [
+          [
+            13,
+            2
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "metrics": {
+          "sensitivity": 0.0,
+          "specificity": 0.8666666666666667,
+          "precision": 0.0,
+          "negative_predictive_value": 0.7222222222222222,
+          "accuracy": 0.65
+        },
+        "predictions": [
+          {
+            "country_iso3": "AUS",
+            "country_name": "Australia",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 36.333333333333336
+          },
+          {
+            "country_iso3": "BGR",
+            "country_name": "Bulgaria",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.58490566037736
+          },
+          {
+            "country_iso3": "BRA",
+            "country_name": "Brazil",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 48.148148148148145
+          },
+          {
+            "country_iso3": "CAN",
+            "country_name": "Canada",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 15.210355987055008
+          },
+          {
+            "country_iso3": "DEU",
+            "country_name": "Germany",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 25.390625000000007
+          },
+          {
+            "country_iso3": "EGY",
+            "country_name": "Egypt, Arab Rep.",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 40.02808988764045
+          },
+          {
+            "country_iso3": "ESP",
+            "country_name": "Spain",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 36.96498054474707
+          },
+          {
+            "country_iso3": "FRA",
+            "country_name": "France",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 17.32283464566929
+          },
+          {
+            "country_iso3": "GBR",
+            "country_name": "United Kingdom",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 29.841269841269842
+          },
+          {
+            "country_iso3": "IDN",
+            "country_name": "Indonesia",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 50.270495214315446
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "JPN",
+            "country_name": "Japan",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.019230769230774
+          },
+          {
+            "country_iso3": "KEN",
+            "country_name": "Kenya",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 47.82811770200841
+          },
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "NGA",
+            "country_name": "Nigeria",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 28.458257160268126
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 45.04716981132076
+          },
+          {
+            "country_iso3": "ROU",
+            "country_name": "Romania",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 60.84812623274162
+          },
+          {
+            "country_iso3": "SWE",
+            "country_name": "Sweden",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 29.94923857868021
+          },
+          {
+            "country_iso3": "USA",
+            "country_name": "United States",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 19.464720194647207
+          },
+          {
+            "country_iso3": "ZAF",
+            "country_name": "South Africa",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.004179728317666
+          }
+        ],
+        "warnings": [
+          "Retrospective country-level association; this does not establish causation.",
+          "Changing the seed or threshold after inspecting scores can overstate performance.",
+          "Few countries are available; scores can change substantially with the split."
+        ],
+        "independently_recomputed_metrics": {
+          "sensitivity": 0.0,
+          "specificity": 0.8666666666666667,
+          "precision": 0.0,
+          "negative_predictive_value": 0.7222222222222222,
+          "accuracy": 0.65
+        },
+        "misclassified_countries": [
+          {
+            "country_iso3": "BGR",
+            "country_name": "Bulgaria",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.58490566037736
+          },
+          {
+            "country_iso3": "IDN",
+            "country_name": "Indonesia",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 50.270495214315446
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "KEN",
+            "country_name": "Kenya",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 47.82811770200841
+          },
+          {
+            "country_iso3": "NGA",
+            "country_name": "Nigeria",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 28.458257160268126
+          },
+          {
+            "country_iso3": "ROU",
+            "country_name": "Romania",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 60.84812623274162
+          },
+          {
+            "country_iso3": "ZAF",
+            "country_name": "South Africa",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.004179728317666
+          }
+        ],
+        "figure_summary": {
+          "trace_types": [
+            "heatmap"
+          ],
+          "trace_names": [
+            null
+          ],
+          "x_axis_title": "Predicted class",
+          "y_axis_title": "Actual class",
+          "trace_count": 1
+        }
+      }
+    },
+    {
+      "label": "SVM",
+      "request": {
+        "first_year": 2000,
+        "last_year": 2004,
+        "outcome_first_year": 2015,
+        "outcome_last_year": 2019,
+        "reduction_threshold_percent": 50.0,
+        "test_size": 0.25,
+        "random_state": 42,
+        "scale": true,
+        "imputation": "median",
+        "algorithm": "svm",
+        "parameters": {},
+        "validation": "loo"
+      },
+      "result": {
+        "settings": {
+          "algorithm": "svm",
+          "parameters": {
+            "C": 1.0,
+            "kernel": "rbf",
+            "gamma": "scale"
+          },
+          "validation": "loo",
+          "first_year": 2000,
+          "last_year": 2004,
+          "outcome_first_year": 2015,
+          "outcome_last_year": 2019,
+          "reduction_threshold_percent": 50.0,
+          "test_size": 0.25,
+          "random_state": 42,
+          "scale": true,
+          "imputation": "median"
+        },
+        "sample_count": 20,
+        "training_count": 19,
+        "evaluated_count": 20,
+        "class_counts": [
+          15,
+          5
+        ],
+        "feature_names": [
+          "Measles vaccination (%)",
+          "log10 GDP per capita, PPP",
+          "Health expenditure (% GDP)"
+        ],
+        "partially_missing_count": 0,
+        "exclusions": [],
+        "confusion_matrix": [
+          [
+            14,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "metrics": {
+          "sensitivity": 0.0,
+          "specificity": 0.9333333333333333,
+          "precision": 0.0,
+          "negative_predictive_value": 0.7368421052631579,
+          "accuracy": 0.7
+        },
+        "predictions": [
+          {
+            "country_iso3": "AUS",
+            "country_name": "Australia",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 36.333333333333336
+          },
+          {
+            "country_iso3": "BGR",
+            "country_name": "Bulgaria",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.58490566037736
+          },
+          {
+            "country_iso3": "BRA",
+            "country_name": "Brazil",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 48.148148148148145
+          },
+          {
+            "country_iso3": "CAN",
+            "country_name": "Canada",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 15.210355987055008
+          },
+          {
+            "country_iso3": "DEU",
+            "country_name": "Germany",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 25.390625000000007
+          },
+          {
+            "country_iso3": "EGY",
+            "country_name": "Egypt, Arab Rep.",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 40.02808988764045
+          },
+          {
+            "country_iso3": "ESP",
+            "country_name": "Spain",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 36.96498054474707
+          },
+          {
+            "country_iso3": "FRA",
+            "country_name": "France",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 17.32283464566929
+          },
+          {
+            "country_iso3": "GBR",
+            "country_name": "United Kingdom",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 29.841269841269842
+          },
+          {
+            "country_iso3": "IDN",
+            "country_name": "Indonesia",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 50.270495214315446
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "JPN",
+            "country_name": "Japan",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.019230769230774
+          },
+          {
+            "country_iso3": "KEN",
+            "country_name": "Kenya",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 47.82811770200841
+          },
+          {
+            "country_iso3": "MEX",
+            "country_name": "Mexico",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 37.05179282868526
+          },
+          {
+            "country_iso3": "NGA",
+            "country_name": "Nigeria",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 28.458257160268126
+          },
+          {
+            "country_iso3": "POL",
+            "country_name": "Poland",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 45.04716981132076
+          },
+          {
+            "country_iso3": "ROU",
+            "country_name": "Romania",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 60.84812623274162
+          },
+          {
+            "country_iso3": "SWE",
+            "country_name": "Sweden",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 29.94923857868021
+          },
+          {
+            "country_iso3": "USA",
+            "country_name": "United States",
+            "actual": 0,
+            "predicted": 0,
+            "reduction_percent": 19.464720194647207
+          },
+          {
+            "country_iso3": "ZAF",
+            "country_name": "South Africa",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.004179728317666
+          }
+        ],
+        "warnings": [
+          "Retrospective country-level association; this does not establish causation.",
+          "Changing the seed or threshold after inspecting scores can overstate performance.",
+          "Few countries are available; scores can change substantially with the split."
+        ],
+        "independently_recomputed_metrics": {
+          "sensitivity": 0.0,
+          "specificity": 0.9333333333333333,
+          "precision": 0.0,
+          "negative_predictive_value": 0.7368421052631579,
+          "accuracy": 0.7
+        },
+        "misclassified_countries": [
+          {
+            "country_iso3": "BGR",
+            "country_name": "Bulgaria",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.58490566037736
+          },
+          {
+            "country_iso3": "IDN",
+            "country_name": "Indonesia",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 50.270495214315446
+          },
+          {
+            "country_iso3": "IND",
+            "country_name": "India",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.74438932199386
+          },
+          {
+            "country_iso3": "KEN",
+            "country_name": "Kenya",
+            "actual": 0,
+            "predicted": 1,
+            "reduction_percent": 47.82811770200841
+          },
+          {
+            "country_iso3": "ROU",
+            "country_name": "Romania",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 60.84812623274162
+          },
+          {
+            "country_iso3": "ZAF",
+            "country_name": "South Africa",
+            "actual": 1,
+            "predicted": 0,
+            "reduction_percent": 53.004179728317666
+          }
+        ],
+        "figure_summary": {
+          "trace_types": [
+            "heatmap"
+          ],
+          "trace_names": [
+            null
+          ],
+          "x_axis_title": "Predicted class",
+          "y_axis_title": "Actual class",
+          "trace_count": 1
+        }
+      }
+    }
+  ]
+}

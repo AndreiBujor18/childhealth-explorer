@@ -94,3 +94,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `lab5_page_controller.py`, the two HTML shells, shared navigation, scoped responsive CSS and page/asset tests.
 - Commit: `Lab 5: add accessible analysis pages with locally served Plotly`.
 - Changes: the shells work without database access, Plotly.js is served from the installed Python package so the versions match without a CDN, and figures use a light paper surface for legibility in either system theme. Both pages link back to the existing observations and period averages. No manual student code edits reported.
+
+### Reproducible live verification
+
+- Result: `scripts/check_lab5.py` and `docs/evidence/lab5-http-checks.json`.
+- Commit: `Lab 5: verify live analyses and independently recount classifier metrics`.
+- Changes: 25 read-only HTTP checks include eight real evaluations under shared data/split settings. Confusion matrices and all five metrics are recomputed independently from predicted-country rows. No tested classifier beats the baseline; no threshold or seed was changed to conceal that result. No manual student code edits reported.
