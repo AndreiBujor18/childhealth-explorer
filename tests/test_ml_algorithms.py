@@ -38,6 +38,13 @@ def test_unknown_algorithm_has_a_distinct_error():
         get_algorithm('unregistered')
 
 
+@pytest.mark.parametrize('name,parameter', [('knn', 'k'), ('svm', 'C')])
+@pytest.mark.parametrize('value', [10**400, -(10**400)], ids=['huge-positive', 'huge-negative'])
+def test_unbounded_integer_parameters_are_rejected_without_float_overflow(name, parameter, value):
+    with pytest.raises(InvalidQueryError, match='between'):
+        validate_parameters(name, {parameter: value})
+
+
 def test_defaults_and_boundaries_come_from_metadata():
     for algorithm in ALGORITHMS:
         assert validate_parameters(algorithm.name, {}) == {
@@ -45,3 +52,5 @@ def test_defaults_and_boundaries_come_from_metadata():
         }
     assert validate_parameters('svm', {'C': 0.001})['C'] == 0.001
     assert validate_parameters('svm', {'C': 1000})['C'] == 1000
+    assert validate_parameters('knn', {'k': 1})['k'] == 1
+    assert validate_parameters('knn', {'k': 25})['k'] == 25

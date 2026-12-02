@@ -15,7 +15,7 @@ class ClassificationRequest(BaseModel):
     last_year: int = Field(default=2004, ge=1900, le=2100)
     outcome_first_year: int = Field(default=2015, ge=1900, le=2100)
     outcome_last_year: int = Field(default=2019, ge=1900, le=2100)
-    reduction_threshold_percent: float = Field(default=50, gt=0, le=100)
+    reduction_threshold_percent: float = Field(default=50, ge=0.001, le=100)
     test_size: float = Field(default=0.25, ge=0.1, le=0.5)
     random_state: int = Field(default=42, ge=0, le=2**32 - 1)
     scale: StrictBool = True

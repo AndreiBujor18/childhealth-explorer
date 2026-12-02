@@ -112,3 +112,18 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `docs/lab5_results.md`, two real browser screenshots, unchanged database-count evidence, current English README and the required dependency closure in `requirements-lock.txt` (optional notebook packages excluded).
 - Commit: `Lab 5: document measured results limitations and verified delivery`.
 - Checks: 207 Python tests including opt-in PostgreSQL integration, 26 JavaScript tests, 25 live HTTP checks, Ruff and pip dependency checks. Independent service/API/UI reviews found no unresolved correctness issue. The statistical association is present in the selected sample; the classifiers do not improve on the majority baseline under the documented settings. No manual student code edits reported.
+
+## Prompt 4 — careful follow-up review
+
+- Tool and model: same Codex desktop session and GPT-6 family as above.
+- Date: 2026-12-02.
+- Exact user text:
+
+> Mai verifică o dată cu atenție tot ce ai făcut. Poate ai omis ceva sau poți îmbunătăți altceva (deși, cum a zis și profa, dacă am făcut test și a fost bine, atunci nu am mai avea ce îmbunătăți)
+
+### Classifier numeric validation
+
+- Result: `app/ml/algorithms.py`, `app/controllers/api/ml_schemas.py`, algorithm/API regression tests, and extended live HTTP evidence.
+- Commit: `Lab 5: return 422 for oversized classifier parameters`.
+- Actual defect: converting an arbitrarily large Python integer through `math.isfinite` raised `OverflowError`, causing HTTP 500 for KNN k or SVM C. Eight regression cases reproduced the defect before the fix. Integer inputs now reach range validation without overflowing. The API threshold minimum is also aligned with the service's existing 0.001 limit.
+- Checks: existing NaN/Infinity/type tests and valid boundary cases still pass; the live audit now has 28 checks, including oversized integers and the lower threshold limit. No source observations, algorithms, training settings or measured results were changed. No manual student code edits reported.

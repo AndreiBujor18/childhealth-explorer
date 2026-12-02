@@ -200,6 +200,9 @@ def verify_live_app(audit):
     schema = audit.request('JSON-only OpenAPI paths', '/api/openapi.json')
     require(all(path.startswith('/api/') for path in schema['paths']), 'OpenAPI includes an HTML or asset route')
     require(STATISTICS_URL in schema['paths'] and CLASSIFICATION_URL in schema['paths'], 'New API paths missing')
+    threshold = schema['components']['schemas']['ClassificationRequest']['properties']['reduction_threshold_percent']
+    require(threshold.get('minimum') == 0.001 and threshold.get('maximum') == 100,
+            'The documented threshold limits must match service validation')
     javascript = audit.request('Locally bundled Plotly.js', '/assets/plotly.js')
     require('plotly.js' in javascript[:1000].lower(), 'The local asset does not contain a Plotly.js header')
     statistics = verify_statistics(audit.request('Real statistical relationship', STATISTICS_URL))
@@ -237,6 +240,9 @@ def verify_live_app(audit):
         ('KNN exceeds smallest fold', {'algorithm': 'knn', 'parameters': {'k': 25}}, 422),
         ('Overlapping feature and outcome periods', {'algorithm': 'knn', 'last_year': 2015}, 422),
         ('Unknown request field', {'algorithm': 'knn', 'unexpected': True}, 422),
+        ('Oversized KNN integer', {'algorithm': 'knn', 'parameters': {'k': 10**400}}, 422),
+        ('Oversized SVM integer', {'algorithm': 'svm', 'parameters': {'C': 10**400}}, 422),
+        ('Threshold below service minimum', {'algorithm': 'knn', 'reduction_threshold_percent': 0.0001}, 422),
     ):
         audit.request(name, CLASSIFICATION_URL, expected=expected, body=body)
     return statistics, algorithms, runs

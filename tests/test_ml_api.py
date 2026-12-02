@@ -103,6 +103,7 @@ def test_domain_errors_have_explicit_json_http_statuses(client, error, status):
     {'algorithm': 'knn', 'scale': 'true'}, {'algorithm': 'knn', 'parameters': []},
     {'algorithm': 'knn', 'validation': 'nested'}, {'algorithm': 'knn', 'imputation': 'invalid'},
     {'algorithm': 'knn', 'reduction_threshold_percent': 0},
+    {'algorithm': 'knn', 'reduction_threshold_percent': 0.0001},
 ])
 def test_static_bad_request_fields_are_rejected_before_service_method(client, body):
     class ForbiddenService:
@@ -112,6 +113,14 @@ def test_static_bad_request_fields_are_rejected_before_service_method(client, bo
     use_service(client, ForbiddenService())
     response = client.post(URL, json=body)
     assert response.status_code == 422 and isinstance(response.json()['detail'], list)
+
+
+@pytest.mark.parametrize('threshold', [0.001, 100.0])
+def test_threshold_request_boundaries_match_service_limits(threshold):
+    from app.controllers.api.ml_schemas import ClassificationRequest
+    query = ClassificationRequest.model_validate({'algorithm': 'baseline',
+                                                  'reduction_threshold_percent': threshold}).to_domain()
+    assert query.reduction_threshold_percent == threshold
 
 
 @pytest.mark.parametrize('body,fragment', [
@@ -136,6 +145,16 @@ def test_nonfinite_algorithm_parameter_is_rejected_with_json_error(client):
     response = client.post(URL, content='{"algorithm":"svm","parameters":{"C":NaN}}',
                            headers={'Content-Type': 'application/json'})
     assert response.status_code == 422 and 'finite' in response.json()['detail']
+
+
+@pytest.mark.parametrize('algorithm,parameter', [('knn', 'k'), ('svm', 'C')])
+@pytest.mark.parametrize('value', [10**400, -(10**400)], ids=['huge-positive', 'huge-negative'])
+def test_unbounded_integer_parameters_return_422_without_reading_data(client, algorithm, parameter, value):
+    repository = synthetic_reader(20)
+    use_service(client, ClassificationService(repository))
+    response = client.post(URL, json={'algorithm': algorithm, 'parameters': {parameter: value}})
+    assert response.status_code == 422 and 'between' in response.json()['detail']
+    assert repository.calls == []
 
 
 @pytest.mark.parametrize('field', ['test_size', 'reduction_threshold_percent'])

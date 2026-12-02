@@ -64,7 +64,9 @@ def validate_parameters(name: str, values) -> dict[str, int | float | str]:
                 raise InvalidClassificationError(f'{parameter.name} must be one of '
                                                  + ', '.join(parameter.choices) + '.')
         else:
-            if isinstance(value, bool) or not isinstance(value, Real) or not isfinite(value):
+            # Python integers are finite without converting them to a bounded float.
+            if (isinstance(value, bool) or not isinstance(value, Real)
+                    or (not isinstance(value, int) and not isfinite(value))):
                 raise InvalidClassificationError(f'{parameter.name} must be a finite number.')
             if parameter.type == 'integer' and (not isinstance(value, int)):
                 raise InvalidClassificationError(f'{parameter.name} must be an integer.')
