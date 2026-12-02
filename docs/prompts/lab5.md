@@ -46,3 +46,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: statistical domain types, `app/services/analysis_service.py`, known-answer fake-repository tests, SciPy and statsmodels requirements.
 - Commit: `Lab 5: test vaccination mortality correlations and adjusted regression`.
 - Changes: the simple and adjusted regressions share a complete-case sample; GDP PPP uses log10; report confidence intervals, p-values, R², exclusions and available-year counts. Constant data, collinear controls and insufficient samples are rejected. No manual student code edits reported.
+
+### Classifier registry and metrics
+
+- Result: `app/ml/` domain values, baseline/KNN/SVM metadata and constructors, parameter validation, fixed-order binary metrics, library tests, and scikit-learn requirement.
+- Commit: `Lab 5: describe two classifiers and verify binary evaluation metrics`.
+- Changes: unknown parameter names, booleans and non-finite numeric values are rejected; an undefined metric is `None`, not zero. Both algorithms are described once for later reuse by API and UI. No manual student code edits reported.
