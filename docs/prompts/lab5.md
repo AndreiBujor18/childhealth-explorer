@@ -64,3 +64,9 @@ Result and implementation corrections are recorded per commit below. The databas
 - Result: `app/controllers/api/figures.py`, Plotly requirement and figure contract tests.
 - Commit: `Lab 5: construct Plotly scatter and confusion figures on the server`.
 - Changes: presentation owns axes, labels, traces and JSON serialisation. The adjusted regression line holds the control at its sample median. Exact country/matrix tables will remain available when a graph cannot render. No manual student code edits reported.
+
+### Statistical REST contract
+
+- Result: `analysis_api.py`, `analysis_schemas.py`, shared domain-error mapping, dependency wiring and API tests.
+- Commit: `Lab 5: expose statistical results through a typed REST controller`.
+- Changes: the controller calls only the injected service; numeric response models include exclusions, coverage and the Python-built figure. Invalid requests become JSON 422 and unknown indicators JSON 404. No manual student code edits reported.

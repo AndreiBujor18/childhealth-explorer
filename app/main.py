@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from app.controllers import observation_controller, etl_controller
 from app.controllers import period_average_page_controller
 from app.controllers.api import API_DOCS_URL, reference_data_api, period_average_api
+from app.controllers.api import analysis_api
 from app.views import templates
 
 
@@ -17,6 +18,7 @@ def create_app():
     app.include_router(reference_data_api.router)
     app.include_router(period_average_api.router)
     app.include_router(period_average_page_controller.router)
+    app.include_router(analysis_api.router)
 
     @app.exception_handler(ValueError)
     async def invalid_filters(request: Request, error: ValueError):
