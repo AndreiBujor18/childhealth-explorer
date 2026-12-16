@@ -42,8 +42,13 @@ export const fetchRelationship = (query, signal) => getJson('/analysis/relations
 
 export const fetchAlgorithms = signal => getJson('/ml/algorithms', undefined, signal);
 
-export async function evaluateClassification(query, signal) {
-  const response = await fetch('/api/ml/classification/evaluations', {
+export const fetchRegressors = signal => getJson('/ml/regressors', undefined, signal);
+
+export const evaluateForecast = (query, signal) => postJson('/api/ml/forecast/evaluations', query, signal);
+export const evaluateClassification = (query, signal) => postJson('/api/ml/classification/evaluations', query, signal);
+
+async function postJson(path, query, signal) {
+  const response = await fetch(path, {
     method: 'POST', signal,
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(query),

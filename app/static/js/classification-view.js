@@ -1,3 +1,4 @@
+import { node, makeTable, renderFields } from './dom.js';
 /** DOM presentation and Plotly rendering. API text is never inserted as HTML. */
 import { METRICS, changedSettings, flattenSettings, historyFigure, scoreText } from './classification-model.js?v=5.1';
 
@@ -5,71 +6,45 @@ const SETTING_LABELS = { algorithm: 'Algorithm', validation: 'Validation', first
   outcome_first_year: 'Outcome from', outcome_last_year: 'Outcome to', reduction_threshold_percent: 'Threshold %',
   test_size: 'Test fraction', random_state: 'Seed', scale: 'Scale', imputation: 'Imputation' };
 
-function node(tag, text = '', className = '') {
-  const element = document.createElement(tag); element.textContent = text;
-  if (className) element.className = className;
-  return element;
-}
-
-function makeTable(element, caption, headings, rows) {
-  const header = document.createElement('thead'); const heading = document.createElement('tr');
-  for (const text of headings) { const cell = node('th', text); cell.scope = 'col'; heading.append(cell); }
-  header.append(heading); const body = document.createElement('tbody');
-  for (const values of rows) {
-    const row = document.createElement('tr');
-    for (const [index, value] of values.entries()) {
-      const cell = node(index ? 'td' : 'th', '', index ? 'numeric' : 'country-row');
-      if (!index) cell.scope = 'row';
-      if (value instanceof Node) cell.append(value); else cell.textContent = String(value);
-      row.append(cell);
-    }
-    body.append(row);
-  }
-  element.replaceChildren(node('caption', caption), header, body);
-}
-
 function settingsSummary(settings) {
-  const parameters = Object.entries(settings.parameters).map(([name, value]) => `${name}=${value}`).join(', ');
-  return `${settings.algorithm}${parameters ? ` (${parameters})` : ''} · ${settings.validation === 'loo' ? 'Leave-one-out' : `Holdout, test ${settings.test_size * 100}%, seed ${settings.random_state}`} · ${settings.scale ? 'Scaled' : 'Unscaled'} · ${settings.imputation} imputation`;
+  const parameters = Object.entries(settings.parameters)
+    .map(([name, value]) => `${name}=${value}`)
+    .join(', ');
+  const model = parameters ? `${settings.algorithm} (${parameters})` : settings.algorithm;
+  const validation = settings.validation === 'loo'
+    ? 'Leave-one-out'
+    : `Holdout, test ${settings.test_size * 100}%, seed ${settings.random_state}`;
+  const scaling = settings.scale ? 'Scaled' : 'Unscaled';
+  return `${model} · ${validation} · ${scaling} · ${settings.imputation} imputation`;
 }
 
 export class ClassificationView {
   constructor(root) {
-    this.root = root; this.form = root.querySelector('#classification-form');
+    this.root = root;
+    this.form = root.querySelector('#classification-form');
     this.algorithm = root.querySelector('#classification-algorithm');
     this.validation = root.querySelector('#classification-validation');
     this.results = root.querySelector('#classification-results');
-    this.status = root.querySelector('#classification-status'); this.versions = new Map();
+    this.status = root.querySelector('#classification-status');
+    this.versions = new Map();
   }
 
   renderAlgorithms(algorithms) {
     this.algorithm.replaceChildren(...algorithms.map(item => {
-      const option = node('option', item.label); option.value = item.name; return option;
+      const option = node('option', item.label);
+      option.value = item.name;
+      return option;
     }));
     this.algorithm.value = algorithms.some(item => item.name === 'baseline') ? 'baseline' : algorithms[0].name;
-    this.algorithm.disabled = false; this.form.querySelector('button').disabled = false;
+    this.algorithm.disabled = false;
+    this.form.querySelector('button').disabled = false;
   }
 
   algorithmName() { return this.algorithm.value; }
 
   renderParameters(algorithm) {
     this.root.querySelector('#algorithm-description').textContent = algorithm.description;
-    this.root.querySelector('#algorithm-parameters').replaceChildren(...algorithm.parameters.map(spec => {
-      const label = node('label', spec.label);
-      const control = document.createElement(spec.type === 'choice' ? 'select' : 'input');
-      control.name = `parameter.${spec.name}`; control.dataset.parameter = spec.name;
-      const helpId = `parameter-help-${spec.name}`;
-      if (spec.type === 'choice') {
-        control.replaceChildren(...spec.choices.map(value => { const option = node('option', value); option.value = value; return option; }));
-      } else {
-        control.type = 'number'; control.step = spec.type === 'integer' ? '1' : 'any'; control.required = true;
-        if (spec.minimum !== null && spec.minimum !== undefined) control.min = String(spec.minimum);
-        if (spec.maximum !== null && spec.maximum !== undefined) control.max = String(spec.maximum);
-      }
-      control.value = String(spec.default); control.setAttribute('aria-describedby', helpId);
-      const help = node('span', spec.help, 'detail'); help.id = helpId;
-      label.append(control, help); return label;
-    }));
+    renderFields(this.root.querySelector('#algorithm-parameters'), algorithm);
   }
 
   bind({ submit, change, algorithm, selectRun, clearHistory }) {
@@ -88,26 +63,50 @@ export class ClassificationView {
   }
 
   updateValidation() {
-    const holdout = this.validation.value === 'holdout';
-    const fields = this.root.querySelector('#holdout-settings'); fields.hidden = !holdout;
-    for (const input of fields.querySelectorAll('input')) input.disabled = !holdout;
+    const usesHoldout = this.validation.value === 'holdout';
+    const holdoutFields = this.root.querySelector('#holdout-settings');
+    holdoutFields.hidden = !usesHoldout;
+    for (const input of holdoutFields.querySelectorAll('input')) {
+      input.disabled = !usesHoldout;
+    }
   }
 
   readQuery(algorithm) {
-    const field = name => this.form.elements.namedItem(name).value;
-    const number = name => Number(field(name));
+    const fieldValue = name => this.form.elements.namedItem(name).value;
+    const numericValue = name => Number(fieldValue(name));
+    const usesHoldout = this.validation.value === 'holdout';
     const parameters = {};
-    for (const spec of algorithm?.parameters ?? []) parameters[spec.name] = spec.type === 'choice' ? field(`parameter.${spec.name}`) : number(`parameter.${spec.name}`);
-    return { algorithm: this.algorithm.value, parameters, validation: this.validation.value,
-      first_year: number('first_year'), last_year: number('last_year'), outcome_first_year: number('outcome_first_year'),
-      outcome_last_year: number('outcome_last_year'), reduction_threshold_percent: number('reduction_threshold_percent'),
-      test_size: this.validation.value === 'holdout' ? number('test_size') : 0.25,
-      random_state: this.validation.value === 'holdout' ? number('random_state') : 42,
-      scale: field('scale') === 'true', imputation: field('imputation') };
+    for (const parameter of algorithm?.parameters ?? []) {
+      const fieldName = `parameter.${parameter.name}`;
+      parameters[parameter.name] = parameter.type === 'choice'
+        ? fieldValue(fieldName)
+        : numericValue(fieldName);
+    }
+
+    return {
+      algorithm: this.algorithm.value,
+      parameters,
+      validation: this.validation.value,
+      first_year: numericValue('first_year'),
+      last_year: numericValue('last_year'),
+      outcome_first_year: numericValue('outcome_first_year'),
+      outcome_last_year: numericValue('outcome_last_year'),
+      reduction_threshold_percent: numericValue('reduction_threshold_percent'),
+      test_size: usesHoldout ? numericValue('test_size') : 0.25,
+      random_state: usesHoldout ? numericValue('random_state') : 42,
+      scale: fieldValue('scale') === 'true',
+      imputation: fieldValue('imputation'),
+    };
   }
 
-  setBusy(busy) { this.form.setAttribute('aria-busy', String(busy)); }
-  showStatus(message, isError = false) { this.status.textContent = message; this.status.classList.toggle('status-failed', isError); }
+  setBusy(busy) {
+    this.form.setAttribute('aria-busy', String(busy));
+  }
+
+  showStatus(message, isError = false) {
+    this.status.textContent = message;
+    this.status.classList.toggle('status-failed', isError);
+  }
 
   clearResults() {
     this.results.hidden = true;

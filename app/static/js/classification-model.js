@@ -1,3 +1,4 @@
+import { validateParameters } from './parameters.js';
 /** Validation and in-memory experiment history. No browser storage or network. */
 import { validateYears } from './period-averages-model.js';
 
@@ -28,16 +29,7 @@ export function validateClassification(query, algorithm) {
   if (!Number.isInteger(query.random_state) || query.random_state < 0 || query.random_state > 4294967295) {
     throw new Error('The split seed must be a whole number between 0 and 4294967295.');
   }
-  for (const spec of algorithm.parameters) {
-    const value = query.parameters[spec.name];
-    if (spec.type === 'choice') {
-      if (!spec.choices.includes(value)) throw new Error(`Choose a valid ${spec.label.toLowerCase()}.`);
-    } else if (!Number.isFinite(value) || (spec.type === 'integer' && !Number.isInteger(value))
-      || (spec.minimum !== null && spec.minimum !== undefined && value < spec.minimum)
-      || (spec.maximum !== null && spec.maximum !== undefined && value > spec.maximum)) {
-      throw new Error(`Enter a valid value for ${spec.label.toLowerCase()}.`);
-    }
-  }
+  validateParameters(query.parameters, algorithm);
 }
 
 export function flattenSettings(settings) {
