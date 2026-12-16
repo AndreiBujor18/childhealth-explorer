@@ -10,6 +10,8 @@ An individual global health project studying associations between vaccination co
 
 | Topic | Guide |
 |---|---|
+| Project overview | [Purpose, research questions and scope](docs/README.md) |
+| Demonstration | [Browser tests and worked algorithm examples](docs/testing.md) |
 | Getting started | [Setup](#setup-from-scratch-windows--powershell), [running the app](#run-the-application), [tests](#tests), [GitHub Actions](https://github.com/AndreiBujor18/childhealth-explorer/actions/workflows/tests.yml) |
 | Design and interfaces | [Architecture and data model](docs/architecture.md), [interactive API reference](http://127.0.0.1:8000/api/docs) |
 | Forecast | [Model card](docs/model_cards/forecast.md), [plan and results](docs/lab6_results.md), [evidence](docs/evidence/lab6-forecasts.json), [prompt record](docs/prompts/lab6.md) |
@@ -199,6 +201,8 @@ The historical Lab 2 SQL checker is read-only and executes [lab2_checks.sql](db/
 
 ## Tests
 
+For a short demonstration, see [Testing the interface and algorithms](docs/testing.md). With the pilot running and the optional Playwright module installed, `npm.cmd run demo:ui` shows the four browser tests in Chrome. Use `npm.cmd run test:ui` to run them headlessly. The regular JavaScript suite needs no installation.
+
 With PostgreSQL running, use the project environment for the full check. `pytest-cov` measures statements and branches in `app/` and `etl/`. The current combined floor is 85%. For a separate test server, point both `DATABASE_URL` and `TEST_DATABASE_URL` at that server before running. Tests use isolated schemas. CI provisions a fresh PostgreSQL 16 service.
 
 ```powershell
@@ -228,8 +232,7 @@ $env:LAB2_TEST_DATABASE='1'
 Remove-Item Env:LAB2_TEST_DATABASE
 ```
 
-JavaScript tests use Node.js 22+ and built-in modules only: `npm test`.
-No `npm install` is needed. With the app running, execute
+The JavaScript module tests use Node.js 22+ and built-in modules only. Run them with `npm test`. With the app running, execute
 `.\.venv\Scripts\python.exe -m scripts.check_lab4` for 19 read-only HTTP checks.
 This refreshes `docs/evidence/lab4-http-checks.json`; it never imports data.
 For Lab 5, run `.\.venv\Scripts\python.exe -m scripts.check_lab5` for 28 read-only HTTP checks and eight classifier evaluations. It refreshes `docs/evidence/lab5-http-checks.json` and independently recounts each confusion matrix and metric from the held-out predictions.

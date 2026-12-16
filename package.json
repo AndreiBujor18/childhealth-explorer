@@ -2,5 +2,9 @@
   "name": "childhealth-explorer-browser-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test tests/js/*.test.js" }
+  "scripts": {
+    "test": "node --test tests/js/*.test.js",
+    "test:ui": "node --test tests/browser/pilot.cjs",
+    "demo:ui": "node tests/browser/pilot.cjs --show"
+  }
 }

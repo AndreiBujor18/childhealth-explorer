@@ -56,3 +56,28 @@ Codex desktop, GPT-6.3 Astra, 2026-12-16. The student relayed the instructor’s
 - **Lab 6: distinguish predictors, outcomes and controls in regression** — Named the regression inputs and fitted values for each model, and moved the design matrix into the fitting function. Kept x and y as the public chart coordinates. Named the fields on country points and the analysis report.
 - **Lab 6: match the MAE improvement formula to the experiment plan** — Use baseline MAE minus model MAE in the display logic so a positive value reads as improvement throughout. The previous direction and messages were equivalent. Checked both signs for differences smaller than the display precision.
 - **Lab 6: document the forecast code path and readability checks** — Added a short reading guide with the three input years and two model fits. Verified 265 Python and 34 JavaScript tests, 91.99% combined coverage, Ruff, dependency consistency, 15 unchanged JSON responses, five reproduced reports, 28 Lab 5 HTTP checks and both pages in Chrome.
+
+## Prompt 5 — consolidate the readability work
+
+> Văd că ai făcut commit-uri noi pentru unde ai reformulat
+
+> Nu era nevoie de commit-uri noi. Poți modifica să ștergi aceste noi commituri și doar să le modifici pe cele anterioare?
+
+Codex desktop, 2026-12-16. The eleven titles in Prompt 4 describe the original review steps. Their changes were folded into the existing Lab 6 commits at the student's request. The final tracked files were identical before and after consolidation. Three intermediate versions were tested and GitHub Actions passed on the revised history.
+
+## Prompt 6 — project description and test demonstration
+
+```text
+Am mai prins astea 2, poate te ajută cu ceva. - data viitoare vrea să vdă testele de interfata, algoritmi, cum am testat algoritmii. \
+\- descrierea să fie într-un folder docs (descrierea proiectului, ce vrem noi să facem)- data viitoare vrea să vdă testele de interfata, algoritmi, cum am testat algoritmii. \
+\- descrierea să fie într-un folder docs (descrierea proiectului, ce vrem noi să facem)
+```
+
+The student chose the following Git option.
+
+> Un singur commit nou pentru cerințele profesoarei
+
+Codex desktop, GPT-6 family, 2026-12-16. The student relayed the instructor's two priorities and chose one commit. Codex prepared the material and ran the checks.
+
+- **Lab 6: describe the project and demonstrate interface and model tests** — Added the [project description](../README.md) and [demonstration guide](../testing.md). Four small Python examples check the majority rule, a change in the KNN vote, a linear SVM boundary and the average of ten tree predictions. Four Playwright tests exercise real forms, validation, forecasts, SHAP and classification history on the local pilot. No application logic or source data changed.
+- Local verification passed with 269 Python tests, 34 JavaScript module tests and 91.99% combined Python coverage. Ruff and the dependency check passed. The same four Chrome tests passed both headlessly and in the visible demonstration. The separate layout check passed at all four widths. The Chrome checks require the imported pilot and run outside the CI suite.
