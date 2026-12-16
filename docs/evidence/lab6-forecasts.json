@@ -1,0 +1,1014 @@
+[
+  {
+    "settings": {
+      "algorithm": "naive",
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 3,
+      "parameters": {},
+      "explain": false
+    },
+    "indicator": {
+      "code": "SH.DYN.MORT",
+      "name": "Under-five mortality",
+      "unit": "per 1,000 live births"
+    },
+    "country_name": "Romania",
+    "test_year": 2023,
+    "training_count": 400,
+    "predictions": [
+      {
+        "country_iso3": "AUS",
+        "country_name": "Australia",
+        "actual": 3.7,
+        "predicted": 3.7,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "BGR",
+        "country_name": "Bulgaria",
+        "actual": 5.9,
+        "predicted": 6.1,
+        "naive": 6.1
+      },
+      {
+        "country_iso3": "BRA",
+        "country_name": "Brazil",
+        "actual": 14.4,
+        "predicted": 14.6,
+        "naive": 14.6
+      },
+      {
+        "country_iso3": "CAN",
+        "country_name": "Canada",
+        "actual": 5.4,
+        "predicted": 5.3,
+        "naive": 5.3
+      },
+      {
+        "country_iso3": "DEU",
+        "country_name": "Germany",
+        "actual": 3.7,
+        "predicted": 3.7,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "EGY",
+        "country_name": "Egypt, Arab Rep.",
+        "actual": 22.9,
+        "predicted": 23.5,
+        "naive": 23.5
+      },
+      {
+        "country_iso3": "ESP",
+        "country_name": "Spain",
+        "actual": 3.2,
+        "predicted": 3.2,
+        "naive": 3.2
+      },
+      {
+        "country_iso3": "FRA",
+        "country_name": "France",
+        "actual": 4.3,
+        "predicted": 4.3,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "GBR",
+        "country_name": "United Kingdom",
+        "actual": 4.6,
+        "predicted": 4.5,
+        "naive": 4.5
+      },
+      {
+        "country_iso3": "IDN",
+        "country_name": "Indonesia",
+        "actual": 18.4,
+        "predicted": 19.1,
+        "naive": 19.1
+      },
+      {
+        "country_iso3": "IND",
+        "country_name": "India",
+        "actual": 28.0,
+        "predicted": 29.5,
+        "naive": 29.5
+      },
+      {
+        "country_iso3": "JPN",
+        "country_name": "Japan",
+        "actual": 2.4,
+        "predicted": 2.4,
+        "naive": 2.4
+      },
+      {
+        "country_iso3": "KEN",
+        "country_name": "Kenya",
+        "actual": 39.6,
+        "predicted": 40.5,
+        "naive": 40.5
+      },
+      {
+        "country_iso3": "MEX",
+        "country_name": "Mexico",
+        "actual": 13.4,
+        "predicted": 13.8,
+        "naive": 13.8
+      },
+      {
+        "country_iso3": "NGA",
+        "country_name": "Nigeria",
+        "actual": 116.8,
+        "predicted": 117.5,
+        "naive": 117.5
+      },
+      {
+        "country_iso3": "POL",
+        "country_name": "Poland",
+        "actual": 4.3,
+        "predicted": 4.3,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "ROU",
+        "country_name": "Romania",
+        "actual": 6.9,
+        "predicted": 6.6,
+        "naive": 6.6
+      },
+      {
+        "country_iso3": "SWE",
+        "country_name": "Sweden",
+        "actual": 2.4,
+        "predicted": 2.5,
+        "naive": 2.5
+      },
+      {
+        "country_iso3": "USA",
+        "country_name": "United States",
+        "actual": 6.5,
+        "predicted": 6.5,
+        "naive": 6.5
+      },
+      {
+        "country_iso3": "ZAF",
+        "country_name": "South Africa",
+        "actual": 34.8,
+        "predicted": 34.3,
+        "naive": 34.3
+      }
+    ],
+    "metrics": {
+      "mae": 0.3150000000000003,
+      "rmse": 0.5004997502496883,
+      "r2": 0.9996110825784247
+    },
+    "baseline": {
+      "mae": 0.3150000000000003,
+      "rmse": 0.5004997502496883,
+      "r2": 0.9996110825784247
+    },
+    "next_year": 2024,
+    "predicted": 6.9,
+    "naive": 6.9,
+    "explanation": null,
+    "improved_countries": 0,
+    "request": {
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 3,
+      "algorithm": "naive",
+      "explain": false
+    }
+  },
+  {
+    "settings": {
+      "algorithm": "forest",
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 3,
+      "parameters": {
+        "n_estimators": 300,
+        "max_depth": 0,
+        "min_samples_leaf": 5
+      },
+      "explain": true
+    },
+    "indicator": {
+      "code": "SH.DYN.MORT",
+      "name": "Under-five mortality",
+      "unit": "per 1,000 live births"
+    },
+    "country_name": "Romania",
+    "test_year": 2023,
+    "training_count": 400,
+    "predictions": [
+      {
+        "country_iso3": "AUS",
+        "country_name": "Australia",
+        "actual": 3.7,
+        "predicted": 3.6365585733567536,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "BGR",
+        "country_name": "Bulgaria",
+        "actual": 5.9,
+        "predicted": 6.03253229144579,
+        "naive": 6.1
+      },
+      {
+        "country_iso3": "BRA",
+        "country_name": "Brazil",
+        "actual": 14.4,
+        "predicted": 14.258080744781243,
+        "naive": 14.6
+      },
+      {
+        "country_iso3": "CAN",
+        "country_name": "Canada",
+        "actual": 5.4,
+        "predicted": 5.210291227047811,
+        "naive": 5.3
+      },
+      {
+        "country_iso3": "DEU",
+        "country_name": "Germany",
+        "actual": 3.7,
+        "predicted": 3.622586603306107,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "EGY",
+        "country_name": "Egypt, Arab Rep.",
+        "actual": 22.9,
+        "predicted": 22.144776537600663,
+        "naive": 23.5
+      },
+      {
+        "country_iso3": "ESP",
+        "country_name": "Spain",
+        "actual": 3.2,
+        "predicted": 3.161004702857915,
+        "naive": 3.2
+      },
+      {
+        "country_iso3": "FRA",
+        "country_name": "France",
+        "actual": 4.3,
+        "predicted": 4.207434558670009,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "GBR",
+        "country_name": "United Kingdom",
+        "actual": 4.6,
+        "predicted": 4.395321658294962,
+        "naive": 4.5
+      },
+      {
+        "country_iso3": "IDN",
+        "country_name": "Indonesia",
+        "actual": 18.4,
+        "predicted": 18.57970386019065,
+        "naive": 19.1
+      },
+      {
+        "country_iso3": "IND",
+        "country_name": "India",
+        "actual": 28.0,
+        "predicted": 28.33018407156568,
+        "naive": 29.5
+      },
+      {
+        "country_iso3": "JPN",
+        "country_name": "Japan",
+        "actual": 2.4,
+        "predicted": 2.524601862364788,
+        "naive": 2.4
+      },
+      {
+        "country_iso3": "KEN",
+        "country_name": "Kenya",
+        "actual": 39.6,
+        "predicted": 38.122567775493636,
+        "naive": 40.5
+      },
+      {
+        "country_iso3": "MEX",
+        "country_name": "Mexico",
+        "actual": 13.4,
+        "predicted": 12.473906582720387,
+        "naive": 13.8
+      },
+      {
+        "country_iso3": "NGA",
+        "country_name": "Nigeria",
+        "actual": 116.8,
+        "predicted": 119.01470528218485,
+        "naive": 117.5
+      },
+      {
+        "country_iso3": "POL",
+        "country_name": "Poland",
+        "actual": 4.3,
+        "predicted": 4.159705378764086,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "ROU",
+        "country_name": "Romania",
+        "actual": 6.9,
+        "predicted": 6.465234712618539,
+        "naive": 6.6
+      },
+      {
+        "country_iso3": "SWE",
+        "country_name": "Sweden",
+        "actual": 2.4,
+        "predicted": 2.524601862364788,
+        "naive": 2.5
+      },
+      {
+        "country_iso3": "USA",
+        "country_name": "United States",
+        "actual": 6.5,
+        "predicted": 6.479919672530201,
+        "naive": 6.5
+      },
+      {
+        "country_iso3": "ZAF",
+        "country_name": "South Africa",
+        "actual": 34.8,
+        "predicted": 33.42815308221476,
+        "naive": 34.3
+      }
+    ],
+    "metrics": {
+      "mae": 0.45203937099297375,
+      "rmse": 0.7387445091735267,
+      "r2": 0.9991526980624708
+    },
+    "baseline": {
+      "mae": 0.3150000000000003,
+      "rmse": 0.5004997502496883,
+      "r2": 0.9996110825784247
+    },
+    "next_year": 2024,
+    "predicted": 6.748440780323909,
+    "naive": 6.9,
+    "explanation": {
+      "base_value": 22.211147619047622,
+      "sample_count": 100,
+      "effects": [
+        {
+          "lag": 1,
+          "value": 6.9,
+          "importance": 13.09765155818825,
+          "contribution": -8.261850613816401
+        },
+        {
+          "lag": 2,
+          "value": 6.6,
+          "importance": 6.466956574547242,
+          "contribution": -4.721406292142569
+        },
+        {
+          "lag": 3,
+          "value": 6.4,
+          "importance": 3.037502138057176,
+          "contribution": -2.4794499327647284
+        }
+      ]
+    },
+    "improved_countries": 4,
+    "request": {
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 3,
+      "algorithm": "forest",
+      "explain": true
+    }
+  },
+  {
+    "settings": {
+      "algorithm": "forest",
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 1,
+      "parameters": {
+        "n_estimators": 300,
+        "max_depth": 0,
+        "min_samples_leaf": 5
+      },
+      "explain": true
+    },
+    "indicator": {
+      "code": "SH.DYN.MORT",
+      "name": "Under-five mortality",
+      "unit": "per 1,000 live births"
+    },
+    "country_name": "Romania",
+    "test_year": 2023,
+    "training_count": 440,
+    "predictions": [
+      {
+        "country_iso3": "AUS",
+        "country_name": "Australia",
+        "actual": 3.7,
+        "predicted": 3.6468625871755163,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "BGR",
+        "country_name": "Bulgaria",
+        "actual": 5.9,
+        "predicted": 6.04799000016008,
+        "naive": 6.1
+      },
+      {
+        "country_iso3": "BRA",
+        "country_name": "Brazil",
+        "actual": 14.4,
+        "predicted": 14.325919190232419,
+        "naive": 14.6
+      },
+      {
+        "country_iso3": "CAN",
+        "country_name": "Canada",
+        "actual": 5.4,
+        "predicted": 5.204449542703088,
+        "naive": 5.3
+      },
+      {
+        "country_iso3": "DEU",
+        "country_name": "Germany",
+        "actual": 3.7,
+        "predicted": 3.6468625871755163,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "EGY",
+        "country_name": "Egypt, Arab Rep.",
+        "actual": 22.9,
+        "predicted": 22.91294741263207,
+        "naive": 23.5
+      },
+      {
+        "country_iso3": "ESP",
+        "country_name": "Spain",
+        "actual": 3.2,
+        "predicted": 3.1799058880767803,
+        "naive": 3.2
+      },
+      {
+        "country_iso3": "FRA",
+        "country_name": "France",
+        "actual": 4.3,
+        "predicted": 4.175097388840657,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "GBR",
+        "country_name": "United Kingdom",
+        "actual": 4.6,
+        "predicted": 4.402993283900322,
+        "naive": 4.5
+      },
+      {
+        "country_iso3": "IDN",
+        "country_name": "Indonesia",
+        "actual": 18.4,
+        "predicted": 18.321825910394217,
+        "naive": 19.1
+      },
+      {
+        "country_iso3": "IND",
+        "country_name": "India",
+        "actual": 28.0,
+        "predicted": 28.161587080103974,
+        "naive": 29.5
+      },
+      {
+        "country_iso3": "JPN",
+        "country_name": "Japan",
+        "actual": 2.4,
+        "predicted": 2.53848972828614,
+        "naive": 2.4
+      },
+      {
+        "country_iso3": "KEN",
+        "country_name": "Kenya",
+        "actual": 39.6,
+        "predicted": 39.073677775818965,
+        "naive": 40.5
+      },
+      {
+        "country_iso3": "MEX",
+        "country_name": "Mexico",
+        "actual": 13.4,
+        "predicted": 12.69102936809922,
+        "naive": 13.8
+      },
+      {
+        "country_iso3": "NGA",
+        "country_name": "Nigeria",
+        "actual": 116.8,
+        "predicted": 119.33428907737296,
+        "naive": 117.5
+      },
+      {
+        "country_iso3": "POL",
+        "country_name": "Poland",
+        "actual": 4.3,
+        "predicted": 4.175097388840657,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "ROU",
+        "country_name": "Romania",
+        "actual": 6.9,
+        "predicted": 6.468010382008488,
+        "naive": 6.6
+      },
+      {
+        "country_iso3": "SWE",
+        "country_name": "Sweden",
+        "actual": 2.4,
+        "predicted": 2.53848972828614,
+        "naive": 2.5
+      },
+      {
+        "country_iso3": "USA",
+        "country_name": "United States",
+        "actual": 6.5,
+        "predicted": 6.457164457562564,
+        "naive": 6.5
+      },
+      {
+        "country_iso3": "ZAF",
+        "country_name": "South Africa",
+        "actual": 34.8,
+        "predicted": 33.382758919129586,
+        "naive": 34.3
+      }
+    ],
+    "metrics": {
+      "mae": 0.3591069178441685,
+      "rmse": 0.6932437768366937,
+      "r2": 0.9992538577594339
+    },
+    "baseline": {
+      "mae": 0.3150000000000003,
+      "rmse": 0.5004997502496883,
+      "r2": 0.9996110825784247
+    },
+    "next_year": 2024,
+    "predicted": 6.788391737983377,
+    "naive": 6.9,
+    "explanation": {
+      "base_value": 23.14617463768116,
+      "sample_count": 100,
+      "effects": [
+        {
+          "lag": 1,
+          "value": 6.9,
+          "importance": 22.675553941549282,
+          "contribution": -16.35778289969779
+        }
+      ]
+    },
+    "improved_countries": 6,
+    "request": {
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 1,
+      "algorithm": "forest",
+      "explain": true
+    }
+  },
+  {
+    "settings": {
+      "algorithm": "forest",
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 3,
+      "parameters": {
+        "n_estimators": 300,
+        "max_depth": 4,
+        "min_samples_leaf": 5
+      },
+      "explain": true
+    },
+    "indicator": {
+      "code": "SH.DYN.MORT",
+      "name": "Under-five mortality",
+      "unit": "per 1,000 live births"
+    },
+    "country_name": "Romania",
+    "test_year": 2023,
+    "training_count": 400,
+    "predictions": [
+      {
+        "country_iso3": "AUS",
+        "country_name": "Australia",
+        "actual": 3.7,
+        "predicted": 3.9510606267460457,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "BGR",
+        "country_name": "Bulgaria",
+        "actual": 5.9,
+        "predicted": 6.813336734084849,
+        "naive": 6.1
+      },
+      {
+        "country_iso3": "BRA",
+        "country_name": "Brazil",
+        "actual": 14.4,
+        "predicted": 14.045069960047234,
+        "naive": 14.6
+      },
+      {
+        "country_iso3": "CAN",
+        "country_name": "Canada",
+        "actual": 5.4,
+        "predicted": 4.377160958837122,
+        "naive": 5.3
+      },
+      {
+        "country_iso3": "DEU",
+        "country_name": "Germany",
+        "actual": 3.7,
+        "predicted": 3.9510606267460457,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "EGY",
+        "country_name": "Egypt, Arab Rep.",
+        "actual": 22.9,
+        "predicted": 22.829351207088113,
+        "naive": 23.5
+      },
+      {
+        "country_iso3": "ESP",
+        "country_name": "Spain",
+        "actual": 3.2,
+        "predicted": 3.9510606267460457,
+        "naive": 3.2
+      },
+      {
+        "country_iso3": "FRA",
+        "country_name": "France",
+        "actual": 4.3,
+        "predicted": 3.9558999681512925,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "GBR",
+        "country_name": "United Kingdom",
+        "actual": 4.6,
+        "predicted": 3.9558999681512925,
+        "naive": 4.5
+      },
+      {
+        "country_iso3": "IDN",
+        "country_name": "Indonesia",
+        "actual": 18.4,
+        "predicted": 18.50123415550123,
+        "naive": 19.1
+      },
+      {
+        "country_iso3": "IND",
+        "country_name": "India",
+        "actual": 28.0,
+        "predicted": 27.423987753384317,
+        "naive": 29.5
+      },
+      {
+        "country_iso3": "JPN",
+        "country_name": "Japan",
+        "actual": 2.4,
+        "predicted": 3.9510606267460457,
+        "naive": 2.4
+      },
+      {
+        "country_iso3": "KEN",
+        "country_name": "Kenya",
+        "actual": 39.6,
+        "predicted": 38.50345733256465,
+        "naive": 40.5
+      },
+      {
+        "country_iso3": "MEX",
+        "country_name": "Mexico",
+        "actual": 13.4,
+        "predicted": 13.457494868012269,
+        "naive": 13.8
+      },
+      {
+        "country_iso3": "NGA",
+        "country_name": "Nigeria",
+        "actual": 116.8,
+        "predicted": 119.11021639329594,
+        "naive": 117.5
+      },
+      {
+        "country_iso3": "POL",
+        "country_name": "Poland",
+        "actual": 4.3,
+        "predicted": 3.9558999681512925,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "ROU",
+        "country_name": "Romania",
+        "actual": 6.9,
+        "predicted": 6.819287042726824,
+        "naive": 6.6
+      },
+      {
+        "country_iso3": "SWE",
+        "country_name": "Sweden",
+        "actual": 2.4,
+        "predicted": 3.9510606267460457,
+        "naive": 2.5
+      },
+      {
+        "country_iso3": "USA",
+        "country_name": "United States",
+        "actual": 6.5,
+        "predicted": 6.819287042726824,
+        "naive": 6.5
+      },
+      {
+        "country_iso3": "ZAF",
+        "country_name": "South Africa",
+        "actual": 34.8,
+        "predicted": 33.49603114138227,
+        "naive": 34.3
+      }
+    ],
+    "metrics": {
+      "mae": 0.6947413513433469,
+      "rmse": 0.9181067797490972,
+      "r2": 0.9986913121918217
+    },
+    "baseline": {
+      "mae": 0.3150000000000003,
+      "rmse": 0.5004997502496883,
+      "r2": 0.9996110825784247
+    },
+    "next_year": 2024,
+    "predicted": 6.753245251635025,
+    "naive": 6.9,
+    "explanation": {
+      "base_value": 22.211147619047622,
+      "sample_count": 100,
+      "effects": [
+        {
+          "lag": 1,
+          "value": 6.9,
+          "importance": 13.077210160326283,
+          "contribution": -8.143162247707416
+        },
+        {
+          "lag": 2,
+          "value": 6.6,
+          "importance": 6.498045326087506,
+          "contribution": -4.775208119974951
+        },
+        {
+          "lag": 3,
+          "value": 6.4,
+          "importance": 3.070318293631258,
+          "contribution": -2.5395319997302503
+        }
+      ]
+    },
+    "improved_countries": 5,
+    "request": {
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 3,
+      "algorithm": "forest",
+      "parameters": {
+        "max_depth": 4
+      },
+      "explain": true
+    }
+  },
+  {
+    "settings": {
+      "algorithm": "forest",
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 3,
+      "parameters": {
+        "n_estimators": 300,
+        "max_depth": 0,
+        "min_samples_leaf": 1
+      },
+      "explain": true
+    },
+    "indicator": {
+      "code": "SH.DYN.MORT",
+      "name": "Under-five mortality",
+      "unit": "per 1,000 live births"
+    },
+    "country_name": "Romania",
+    "test_year": 2023,
+    "training_count": 400,
+    "predictions": [
+      {
+        "country_iso3": "AUS",
+        "country_name": "Australia",
+        "actual": 3.7,
+        "predicted": 3.6830000000000185,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "BGR",
+        "country_name": "Bulgaria",
+        "actual": 5.9,
+        "predicted": 6.028166666666663,
+        "naive": 6.1
+      },
+      {
+        "country_iso3": "BRA",
+        "country_name": "Brazil",
+        "actual": 14.4,
+        "predicted": 14.260999999999962,
+        "naive": 14.6
+      },
+      {
+        "country_iso3": "CAN",
+        "country_name": "Canada",
+        "actual": 5.4,
+        "predicted": 5.23862222222223,
+        "naive": 5.3
+      },
+      {
+        "country_iso3": "DEU",
+        "country_name": "Germany",
+        "actual": 3.7,
+        "predicted": 3.6637896825396994,
+        "naive": 3.7
+      },
+      {
+        "country_iso3": "EGY",
+        "country_name": "Egypt, Arab Rep.",
+        "actual": 22.9,
+        "predicted": 22.175333333333388,
+        "naive": 23.5
+      },
+      {
+        "country_iso3": "ESP",
+        "country_name": "Spain",
+        "actual": 3.2,
+        "predicted": 3.1986666666666834,
+        "naive": 3.2
+      },
+      {
+        "country_iso3": "FRA",
+        "country_name": "France",
+        "actual": 4.3,
+        "predicted": 4.264380158730152,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "GBR",
+        "country_name": "United Kingdom",
+        "actual": 4.6,
+        "predicted": 4.4223948412698455,
+        "naive": 4.5
+      },
+      {
+        "country_iso3": "IDN",
+        "country_name": "Indonesia",
+        "actual": 18.4,
+        "predicted": 18.506333333333266,
+        "naive": 19.1
+      },
+      {
+        "country_iso3": "IND",
+        "country_name": "India",
+        "actual": 28.0,
+        "predicted": 28.63166666666677,
+        "naive": 29.5
+      },
+      {
+        "country_iso3": "JPN",
+        "country_name": "Japan",
+        "actual": 2.4,
+        "predicted": 2.4036666666666537,
+        "naive": 2.4
+      },
+      {
+        "country_iso3": "KEN",
+        "country_name": "Kenya",
+        "actual": 39.6,
+        "predicted": 38.24100000000001,
+        "naive": 40.5
+      },
+      {
+        "country_iso3": "MEX",
+        "country_name": "Mexico",
+        "actual": 13.4,
+        "predicted": 12.86533333333337,
+        "naive": 13.8
+      },
+      {
+        "country_iso3": "NGA",
+        "country_name": "Nigeria",
+        "actual": 116.8,
+        "predicted": 117.48466666666664,
+        "naive": 117.5
+      },
+      {
+        "country_iso3": "POL",
+        "country_name": "Poland",
+        "actual": 4.3,
+        "predicted": 4.206027777777799,
+        "naive": 4.3
+      },
+      {
+        "country_iso3": "ROU",
+        "country_name": "Romania",
+        "actual": 6.9,
+        "predicted": 6.473416666666666,
+        "naive": 6.6
+      },
+      {
+        "country_iso3": "SWE",
+        "country_name": "Sweden",
+        "actual": 2.4,
+        "predicted": 2.4206666666666554,
+        "naive": 2.5
+      },
+      {
+        "country_iso3": "USA",
+        "country_name": "United States",
+        "actual": 6.5,
+        "predicted": 6.499666666666665,
+        "naive": 6.5
+      },
+      {
+        "country_iso3": "ZAF",
+        "country_name": "South Africa",
+        "actual": 34.8,
+        "predicted": 33.62399999999996,
+        "naive": 34.3
+      }
+    ],
+    "metrics": {
+      "mae": 0.3229267658730104,
+      "rmse": 0.5102643834175102,
+      "r2": 0.9995957591683836
+    },
+    "baseline": {
+      "mae": 0.3150000000000003,
+      "rmse": 0.5004997502496883,
+      "r2": 0.9996110825784247
+    },
+    "next_year": 2024,
+    "predicted": 6.741666666666671,
+    "naive": 6.9,
+    "explanation": {
+      "base_value": 22.211147619047622,
+      "sample_count": 100,
+      "effects": [
+        {
+          "lag": 1,
+          "value": 6.9,
+          "importance": 13.229026309615302,
+          "contribution": -8.393673391872209
+        },
+        {
+          "lag": 2,
+          "value": 6.6,
+          "importance": 6.384881174015151,
+          "contribution": -4.654694197649847
+        },
+        {
+          "lag": 3,
+          "value": 6.4,
+          "importance": 3.000335812949856,
+          "contribution": -2.421113362858935
+        }
+      ]
+    },
+    "improved_countries": 6,
+    "request": {
+      "country_iso3": "ROU",
+      "indicator_code": "SH.DYN.MORT",
+      "lags": 3,
+      "algorithm": "forest",
+      "parameters": {
+        "min_samples_leaf": 1
+      },
+      "explain": true
+    }
+  }
+]
