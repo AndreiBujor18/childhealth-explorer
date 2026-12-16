@@ -4,3 +4,8 @@
 @media(prefers-color-scheme:dark){.setting-changed{background:#50462a;color:#ecdaa9}.prediction-error{color:#edaf96}}
 .plotly-figure{background:#fafaf7;color:#24352f}
 .confusion-figure{height:320px}
+#forecast-app .evaluation-grid > *{min-width:0}
+@media(max-width:650px){
+  #forecast-app #scores .country-row{min-width:0}
+  #forecast-app #scores th{white-space:normal}
+}
