@@ -1,0 +1,11 @@
+[run]
+source =
+    app
+    etl
+branch = true
+
+[report]
+precision = 2
+show_missing = true
+skip_covered = true
+fail_under = 85
