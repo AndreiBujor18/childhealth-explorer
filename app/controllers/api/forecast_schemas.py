@@ -3,6 +3,11 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 from app.controllers.api.analysis_schemas import FigureResponse, IndicatorModel, ResponseModel
 from app.ml.forecast import ForecastQuery
+from app.controllers.api.ml_schemas import AlgorithmResponse
+
+
+class RegressorResponse(AlgorithmResponse):
+    explainable: bool
 
 
 class ForecastRequest(BaseModel):
@@ -59,3 +64,5 @@ class ForecastResponse(ResponseModel):
     naive: float
     figure: FigureResponse
     explanation: ExplanationResponse | None
+    importance_figure: FigureResponse | None = None
+    waterfall_figure: FigureResponse | None = None

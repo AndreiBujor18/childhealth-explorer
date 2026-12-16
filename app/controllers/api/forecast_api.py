@@ -5,9 +5,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.controllers.api.analysis_errors import domain_errors_as_http
-from app.controllers.api.figures import forecast_chart
-from app.controllers.api.forecast_schemas import ForecastRequest, ForecastResponse
-from app.controllers.api.ml_schemas import AlgorithmResponse
+from app.controllers.api.figures import forecast_chart, shap_importance, shap_waterfall
+from app.controllers.api.forecast_schemas import ForecastRequest, ForecastResponse, RegressorResponse
 from app.dependencies import get_forecast_service
 from app.services.forecast_service import ForecastService
 
@@ -15,9 +14,9 @@ router = APIRouter(prefix='/api/ml', tags=['machine learning'])
 
 
 @router.get('/regressors')
-def regressors() -> list[AlgorithmResponse]:
+def regressors() -> list[RegressorResponse]:
     return [
-        AlgorithmResponse.model_validate(regressor)
+        RegressorResponse.model_validate(regressor)
         for regressor in ForecastService.list_regressors()
     ]
 
@@ -43,4 +42,10 @@ def evaluate(
     response['country_name'] = report.history[-1].country_name
     response['figure'] = forecast_chart(report)
 
+    if report.explanation:
+        unit = report.indicator.unit or 'Indicator units'
+        response['importance_figure'] = shap_importance(report.explanation, unit)
+        response['waterfall_figure'] = shap_waterfall(
+            report.explanation, unit, forecast_year=report.next_year, prediction=report.predicted
+        )
     return ForecastResponse.model_validate(response)

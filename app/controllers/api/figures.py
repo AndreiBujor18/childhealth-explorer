@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 
 from app.analysis_domain import RelationshipReport
 from app.ml.domain import ClassificationReport
-from app.ml.forecast import ForecastReport
+from app.ml.forecast import Explanation, ForecastReport
 
 
 def figure_json(figure: go.Figure) -> dict:
@@ -115,4 +115,44 @@ def forecast_chart(report: ForecastReport) -> dict:
     _layout(figure, x_title='Year', y_title=report.indicator.unit or report.indicator.name)
     figure.update_xaxes(tickformat='d', dtick=2, tick0=report.next_year)
     figure.update_layout(margin_t=45, legend_y=1.03)
+    return figure_json(figure)
+
+
+def shap_importance(explanation: Explanation, unit: str) -> dict:
+    """Compare the average absolute effect of each lag across the training sample."""
+    figure = go.Figure()
+    figure.add_bar(
+        y=[f'Lag {effect.lag}' for effect in explanation.effects],
+        x=[effect.importance for effect in explanation.effects],
+        orientation='h',
+        marker_color='#23644e',
+        texttemplate='%{x:.3f}',
+        hovertemplate='%{y}: %{x:.4f}<extra></extra>',
+    )
+    _layout(figure, x_title=f'Mean |SHAP| ({unit})', y_title='')
+    figure.update_yaxes(autorange='reversed', type='category')
+    return figure_json(figure)
+
+
+def shap_waterfall(explanation: Explanation, unit: str, forecast_year: int, prediction: float) -> dict:
+    """Show how the selected country's inputs move the model average to its forecast."""
+    input_years = [str(forecast_year - effect.lag) for effect in explanation.effects]
+    contributions = [effect.contribution for effect in explanation.effects]
+    relative_steps = ['relative'] * len(contributions)
+    contribution_labels = [f'{value:+.3f}' for value in contributions]
+
+    figure = go.Figure()
+    figure.add_waterfall(
+        x=['Base', *input_years, 'Forecast'],
+        measure=['absolute', *relative_steps, 'total'],
+        y=[explanation.base_value, *contributions, 0],
+        text=[f'{explanation.base_value:.3f}', *contribution_labels, f'{prediction:.3f}'],
+        textposition='auto',
+        increasing_marker_color='#23644e',
+        decreasing_marker_color='#ad5434',
+        totals_marker_color='#346d9b',
+        hovertemplate='%{x}: %{text}<extra></extra>',
+    )
+    _layout(figure, x_title='Input year', y_title=unit)
+    figure.update_xaxes(type='category')
     return figure_json(figure)
