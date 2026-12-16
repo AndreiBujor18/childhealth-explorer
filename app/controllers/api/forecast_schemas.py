@@ -1,0 +1,46 @@
+"""Public forecast contracts. Keep estimators and database objects private."""
+from typing import Any
+from pydantic import BaseModel, ConfigDict, Field
+from app.controllers.api.analysis_schemas import FigureResponse, IndicatorModel, ResponseModel
+from app.ml.forecast import ForecastQuery
+
+
+class ForecastRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra='forbid', allow_inf_nan=False)
+    algorithm: str
+    country_iso3: str = Field(default='ROU', pattern='^[A-Z]{3}$')
+    indicator_code: str = Field(default='SH.DYN.MORT', min_length=1, max_length=100)
+    lags: int = Field(default=3, ge=1, le=5)
+    parameters: dict[str, Any] = Field(default_factory=dict)
+
+    def to_domain(self):
+        return ForecastQuery(**self.model_dump())
+
+
+class ForecastScores(ResponseModel):
+    mae: float
+    rmse: float
+    r2: float | None
+
+
+class CountryScore(ResponseModel):
+    country_iso3: str
+    country_name: str
+    actual: float
+    predicted: float
+    naive: float
+
+
+class ForecastResponse(ResponseModel):
+    settings: ForecastRequest
+    indicator: IndicatorModel
+    country_name: str
+    test_year: int
+    training_count: int
+    predictions: list[CountryScore]
+    metrics: ForecastScores
+    baseline: ForecastScores
+    next_year: int
+    predicted: float
+    naive: float
+    figure: FigureResponse
