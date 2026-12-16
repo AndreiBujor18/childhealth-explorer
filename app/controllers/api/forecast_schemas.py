@@ -14,7 +14,7 @@ class ForecastRequest(BaseModel):
     model_config = ConfigDict(strict=True, extra='forbid', allow_inf_nan=False)
     algorithm: str
     country_iso3: str = Field(default='ROU', pattern='^[A-Z]{3}$')
-    indicator_code: str = Field(default='SH.DYN.MORT', min_length=1, max_length=100)
+    indicator_code: str = Field(default='SH.DYN.MORT', min_length=1, max_length=100, pattern=r'^[^\x00]+$')
     lags: int = Field(default=3, ge=1, le=5)
     parameters: dict[str, Any] = Field(default_factory=dict)
     explain: bool = False

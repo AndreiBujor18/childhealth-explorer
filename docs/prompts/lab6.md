@@ -28,3 +28,11 @@ Results, decisions and corrections by commit follow. The scope is Tasks 6.1–6.
 - **Lab 6: measure branch coverage and test source reports, snapshots and imports** — Measured 78.93% before the new tests and 91.33% after them. Covered offline cache refresh, pagination, missing observations, CLI reports and imports into a rolled-back schema. Corrected the synthetic seed sequences and a test bracket before committing. Used the example 85% floor pending instructor agreement.
 - **Lab 6: run Python, PostgreSQL and JavaScript checks on pushes and pull requests** — Added a read-only Actions workflow with a disposable PostgreSQL service, both database URLs and the Lab 2 integration switch. Tested initialising an empty schema twice, covering the remaining previously unexecuted bootstrap module.
 - **Lab 6: document forecast results, SHAP interpretation, coverage and architecture** — Updated the README and architecture, wrote the model card and results, and saved real browser screenshots. Verified the numbers against the JSON and the first green Actions run. Recorded 91.62% final local and CI coverage after the bootstrap test.
+
+## Prompt 3 — repeat verification
+
+> Gata, așa rapid? Wow, astra 6.3 chiar că este rapid. Mai verifică o dată totul
+
+Codex desktop, GPT-6.3 Astra, 2026-12-16. Reviewed Tasks 6.1–6.6, reran the suites and reconstructed the five experiments independently with SQL window functions and a separate fit. All 100 country predictions matched. Additional checks included invalid requests and narrow screens.
+
+- **Lab 6: reject NUL in forecast indicator codes before PostgreSQL returns a server error** — Reproduced HTTP 500 for an indicator code containing a NUL byte. The regression test showed it reached the repository. Validate the text in the forecast request so invalid codes return a field-specific JSON 422.

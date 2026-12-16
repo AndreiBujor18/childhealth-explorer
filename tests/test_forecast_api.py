@@ -51,6 +51,17 @@ def test_forecast_errors_are_json(api, body, status):
     assert response.status_code == status and response.json()['detail']
 
 
+def test_invalid_text_is_rejected_before_indicator_lookup(client):
+    class NoLookup:
+        def find_indicator(self, code):
+            pytest.fail('A NUL byte cannot be sent to a PostgreSQL text column')
+
+    client.app.dependency_overrides[get_forecast_service] = lambda: ForecastService(NoLookup())
+    response = client.post(URL, json={'algorithm': 'naive', 'indicator_code': 'SH.DYN.MORT\x00'})
+    assert response.status_code == 422
+    assert response.json()['detail'][0]['loc'] == ['body', 'indicator_code']
+
+
 def test_explanation_figures_match_the_selected_country_and_final_fit(api):
     response = api.post(URL, json={'algorithm': 'forest', 'parameters': {'n_estimators': 15}, 'explain': True})
     assert response.status_code == 200
