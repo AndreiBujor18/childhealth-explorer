@@ -1,8 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ForecastPage } from '../../app/static/js/forecast-page.js';
+import { ForecastView } from '../../app/static/js/forecast-view.js';
 
-const naiveModel = { name: 'naive', parameters: [] };
+const naiveModel = { name: 'naive', explainable: false, parameters: [] };
+
+test('switching back to the naive model clears SHAP and removes forest fields', () => {
+  const explainCheckbox = { checked: true };
+  const explainOption = {};
+  const parameterPanel = { replaceChildren(...fields) { this.fields = fields; } };
+  const view = Object.create(ForecastView.prototype);
+  view.fields = {
+    explain: explainCheckbox,
+    indicator_code: { value: 'SH.DYN.MORT' },
+    country_iso3: { value: 'ROU' },
+    lags: { valueAsNumber: 3 },
+  };
+  const elements = { '#explain-option': explainOption, '#parameters': parameterPanel };
+  view.get = selector => elements[selector] ?? {};
+
+  view.parameters(naiveModel);
+
+  assert.equal(explainOption.hidden, true);
+  assert.equal(explainCheckbox.disabled, true);
+  assert.equal(explainCheckbox.checked, false);
+  assert.deepEqual(parameterPanel.fields, []);
+  assert.equal(view.query(naiveModel).explain, false);
+});
 
 test('changes invalidate pending forecasts and errors do not keep stale results', async () => {
   const view = {

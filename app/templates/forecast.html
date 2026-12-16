@@ -18,6 +18,7 @@
       <div id="parameters" class="parameter-fields"></div>
     </div>
     <div class="experiment-actions"><button type="submit" disabled>Run forecast</button>
+      <label id="explain-option" hidden><input type="checkbox" name="explain"> Explain the forecast with SHAP</label>
       <span class="detail">Both sexes · Only consecutive years count.</span></div>
   </form>
   <p role="status" class="analysis-status" aria-live="polite">Loading forecast settings…</p>
@@ -36,6 +37,20 @@
     <details class="analysis-details"><summary>See test results by country</summary>
       <div class="table-wrap"><table id="country-scores"></table></div>
     </details>
+    <section id="explanation" hidden aria-labelledby="why-title">
+      <div class="table-heading section-heading"><h2 id="why-title">Why this forecast?</h2></div>
+      <p class="analysis-target" id="shap-summary"></p>
+      <div class="evaluation-grid">
+        <section><h3>Which previous years matter overall?</h3>
+          <div class="plotly-figure" id="importance" role="img" aria-label="Average absolute contribution by lag"></div>
+        </section>
+        <section><h3 id="waterfall-title"></h3>
+          <div class="plotly-figure" id="waterfall" role="img" aria-label="Signed contributions to the selected forecast"></div>
+        </section>
+      </div>
+      <div class="table-wrap"><table id="effects"></table></div>
+      <p class="report-unit">SHAP explains the fitted model. Adjacent years often carry similar information and can share credit. A contribution does not establish a cause.</p>
+    </section>
   </section>
 </section>
 <section class="data-notes"><h2>Reading the forecast</h2><div class="notes-grid">

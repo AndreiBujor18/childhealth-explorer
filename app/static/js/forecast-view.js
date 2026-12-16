@@ -39,6 +39,9 @@ export class ForecastView {
   }
 
   parameters(model) {
+    this.get('#explain-option').hidden = !model.explainable;
+    this.fields.explain.disabled = !model.explainable;
+    this.fields.explain.checked = false;
     this.get('#description').textContent = model.description;
     renderFields(this.get('#parameters'), model);
   }
@@ -53,6 +56,7 @@ export class ForecastView {
     return {
       algorithm: model.name,
       indicator_code: this.fields.indicator_code.value,
+      explain: model.explainable && this.fields.explain.checked,
       country_iso3: this.fields.country_iso3.value,
       lags: this.fields.lags.valueAsNumber,
       parameters,
@@ -72,6 +76,7 @@ export class ForecastView {
 
   clear() {
     this.results.hidden = true;
+    this.get('#explanation').hidden = true;
     for (const chart of this.results.querySelectorAll('.plotly-figure')) {
       globalThis.Plotly?.purge(chart);
     }
@@ -99,6 +104,7 @@ export class ForecastView {
     this.renderScores(report, unit);
     this.renderCountryPredictions(report, unit, modelLabel);
     this.plot('#trend', report.figure);
+    if (report.explanation) this.renderExplanation(report, unit);
   }
 
   renderScores(report, unit) {
@@ -130,5 +136,31 @@ export class ForecastView {
       ['Country', 'Observed', modelLabel, 'Naive'],
       rows,
     );
+  }
+
+  renderExplanation(report, unit) {
+    const { explanation } = report;
+    this.get('#explanation').hidden = false;
+    this.get('#waterfall-title').textContent =
+      `${report.country_name} · from model average to ${report.next_year}`;
+    this.get('#shap-summary').textContent =
+      `Overall importance uses ${explanation.sample_count} training rows. ` +
+      `For ${report.country_name}, start at ${formatValue(explanation.base_value)} ` +
+      `and add the signed contributions to reach ${formatValue(report.predicted)} ${unit}.`;
+
+    const rows = explanation.effects.map(effect => [
+      report.next_year - effect.lag,
+      formatValue(effect.value),
+      formatValue(effect.importance),
+      (effect.contribution > 0 ? '+' : '') + formatValue(effect.contribution),
+    ]);
+    makeTable(
+      this.get('#effects'),
+      'Contributions use the same units as the forecast. Values are rounded for display.',
+      ['Input year', 'Observed', 'Mean |SHAP|', 'Local contribution'],
+      rows,
+    );
+    this.plot('#importance', report.importance_figure);
+    this.plot('#waterfall', report.waterfall_figure);
   }
 }
