@@ -14,3 +14,54 @@ Can a random forest predict next year's national under-five mortality rate more 
 ### Pre-code check
 
 Reviewed against Tasks 6.1–6.6 and the pilot data before implementation. With three lags the first target is 2003, so 2003–2022 supplies 400 training rows and 2023 supplies 20 test rows. The final fit has 420 rows. With one lag the training size changes but the same 20 test countries remain. The test target can enter the final refit only after scoring. An absent year must leave a gap. Test this boundary using recorded inputs and test the paired baseline, HTTP errors and SHAP additivity. Existing checks passed (218 Python, 29 JavaScript, Ruff).
+
+## Tasks 6.2–6.3 — Paired evaluation on real data
+
+On 2026-12-16 the API evaluated every setting on the same 20 countries in 2023. No country was excluded. The naive method reads the most recent lag directly. Each forest averages the predictions of 300 trees. A smaller depth limits the number of splits. A larger minimum leaf size averages more observations at each terminal node. The four settings below vary one choice at a time from the reference.
+
+| Model | Lags | Depth | Min leaf | Train rows | MAE | RMSE | R² | Lower absolute error than naive | Romania 2024 |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| Last value | 3 available, uses 1 | — | — | 400 available | 0.3150 | 0.5005 | 0.999611 | — | 6.9000 |
+| Reference forest | 3 | Unlimited | 5 | 400 | 0.4520 | 0.7387 | 0.999153 | 4/20 | 6.7484 |
+| One lag | 1 | Unlimited | 5 | 440 | 0.3591 | 0.6932 | 0.999254 | 6/20 | 6.7884 |
+| Shallow trees | 3 | 4 | 5 | 400 | 0.6947 | 0.9181 | 0.998691 | 5/20 | 6.7532 |
+| Smaller leaves | 3 | Unlimited | 1 | 400 | 0.3229 | 0.5103 | 0.999596 | 6/20 | 6.7417 |
+
+**The last value wins on MAE and RMSE.** The lowest forest MAE exceeds the baseline by 0.0079 deaths per 1,000 live births (about 2.5%). Smaller leaves helped relative to the reference, while limiting depth to four made errors larger. Using one lag also admitted 40 earlier training rows, so its improvement cannot be attributed solely to the shorter history.
+
+MAE averages absolute errors. RMSE gives larger misses more weight. R² compares residual variation with the spread of actual country rates. Between-country differences dwarf many year-to-year changes, so even the last value has R² above 0.999. The 2024 column is a separate, unscored forecast. A single held-out year offers limited evidence about other years, particularly after comparing several settings on it.
+
+![Romania forecast and 2023 errors for the best forest](img/lab6-forecast.jpg)
+
+## Task 6.4 — Why did the best forest forecast 6.7417 for Romania?
+
+After refitting through 2023, the forest's SHAP base was 22.211148. Romania's recent values were low relative to the model's training distribution. Each pushed this prediction down. The local values below reconstruct the result to rounding precision.
+
+| Input | Observed | Local contribution | Mean absolute SHAP across 100 training examples |
+|---|---:|---:|---:|
+| 2023 (lag 1) | 6.9 | −8.393673 | 13.229026 |
+| 2022 (lag 2) | 6.6 | −4.654694 | 6.384881 |
+| 2021 (lag 3) | 6.4 | −2.421113 | 3.000336 |
+
+The most recent year had the largest contribution both locally in magnitude and across the fixed sample. The comparison starts at the model's base, so the negative contributions are compatible with Romania's rate rising from 6.4 to 6.9. The predicted change from the last observation is only about −0.1583. Adjacent years are correlated. The attribution explains reliance on past rates and gives no evidence that a specific intervention caused the forecast.
+
+![Overall SHAP importance, Romania waterfall and signed effects](img/lab6-shap.jpg)
+
+## Task 6.5 — Coverage and continuous integration
+
+Both local measurements used the same application and ETL code, branch tracking, PostgreSQL and the two opt-in Lab 2 tests. The baseline was taken after adding the forecast and SHAP tests, before the additional coverage tests.
+
+| Local measurement | Python tests | Statements covered | Branch outcomes covered | Combined |
+|---|---:|---:|---:|---:|
+| Before | 250 | 1,594 / 1,973 | 290 / 414 | 78.93% |
+| After | 264 | 1,849 / 1,973 | 338 / 414 | 91.62% |
+
+Nine modules tied at zero. Of them, `etl/verify_sources.py` had the most uncovered statements and branches (77). Offline tests now exercise metadata, non-null versus common-year coverage, invalid countries and incomplete reports. That module reached 93.51%. Cache refresh and import orchestration reached 100%. Tests also check pagination, malformed responses, snapshot integrity, insert/update behaviour, an invalid refresh, command failure reporting and repeatable schema creation. All database writes in tests use temporary schemas. The remaining weakest module is the extraction entry point (`etl/extract.py`, 21.15%). These measurements describe execution, not correctness of every path.
+
+The [workflow](../.github/workflows/tests.yml) runs on pushes to main and pull requests with a disposable PostgreSQL 16 service. The [coverage configuration](../.coveragerc) uses the handout's 85% example as the working floor. Instructor agreement is pending. The [first Ubuntu run](https://github.com/AndreiBujor18/childhealth-explorer/actions/runs/49821409689) passed with 264 Python tests, 34 JavaScript tests and 91.62% coverage. See [GitHub Actions](https://github.com/AndreiBujor18/childhealth-explorer/actions/workflows/tests.yml) for the status of each commit.
+
+## Verification and reproduction
+
+Run the [README checks](../README.md#tests), then start the application with the imported pilot and run `python -m scripts.check_lab6`. The [live check](../scripts/check_lab6.py) calls eight pages and metadata routes, evaluates five configurations, validates three error cases and recomputes MAE, RMSE and R² from country predictions. The [saved responses](evidence/lab6-forecasts.json) include requests, predictions and explanations without the Plotly payloads. Nothing is imported.
+
+The local suite passed with 264 Python tests and 34 JavaScript tests. Ruff and the dependency check passed. A Chrome check exercised the naive forecast, the smaller-leaf forest with SHAP, a country change, removal of stale explanations, a narrow viewport and a Lab 5 KNN evaluation. The [model card](model_cards/forecast.md) describes appropriate uses and limitations.

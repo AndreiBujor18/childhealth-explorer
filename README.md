@@ -4,7 +4,17 @@
 
 An individual global health project studying associations between vaccination coverage, economic resources, basic services and under-five mortality. It uses public country-level aggregates, with no patient records. The approved pilot covers **20 countries, 2000-2023, both sexes**. Associations are not interpreted as causal effects.
 
-**Lab 5 adds statistical analysis and country classification.** The [Analysis page](http://127.0.0.1:8000/analysis) examines vaccination and mortality with GDP adjustment. The [Classification page](http://127.0.0.1:8000/classification) compares a majority baseline, KNN and SVM. Existing observations and period comparisons remain available. All features use **presentation -> service -> data access**: only repositories query/write data; controllers call services and return templates or DTOs.
+**Lab 6 adds a [Forecast page](http://127.0.0.1:8000/forecast)** with a one-year random forest prediction, a last-value comparison and optional SHAP explanations. On the 2023 test across 20 countries, carrying forward the previous rate had the lowest mean absolute error (0.3150 versus 0.3229 for the best forest). [See the results and screenshots](docs/lab6_results.md).
+
+## Documentation
+
+| Topic | Guide |
+|---|---|
+| Getting started | [Setup](#setup-from-scratch-windows--powershell), [running the app](#run-the-application), [tests](#tests), [GitHub Actions](https://github.com/AndreiBujor18/childhealth-explorer/actions/workflows/tests.yml) |
+| Design and interfaces | [Architecture and data model](docs/architecture.md), [interactive API reference](http://127.0.0.1:8000/api/docs) |
+| Forecast | [Model card](docs/model_cards/forecast.md), [plan and results](docs/lab6_results.md), [evidence](docs/evidence/lab6-forecasts.json), [prompt record](docs/prompts/lab6.md) |
+| Earlier analyses | [Classification and statistics](docs/lab5_results.md), [period averages](docs/lab4_results.md), [observation browser](docs/lab3_results.md) |
+| Data | [Indicator definitions](docs/indicators.md), [database setup](docs/lab2_setup.md), [import and cleaning results](docs/lab2_results.md), [original study](docs/lab1.md) |
 
 The approved 20-country, 2000-2023 dataset contains **4,309 observations and 335 retained IQR outlier flags**. The Lab 2 verification snapshot contains 18 import logs; two additional browser imports in Lab 3 increased the current log count to 36 without adding duplicate observations.
 
@@ -22,13 +32,22 @@ Or run `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload`. Open **htt
 | Layer / responsibility | Implementation |
 |---|---|
 | Presentation: HTTP, HTML and JSON DTOs | `app/controllers/`, `app/templates/`, `app/views.py` |
-| Services: pagination, period rules, statistics, classification and job orchestration | `app/services/` |
+| Services: pagination, period rules, statistics, classification, forecasting and job orchestration | `app/services/` |
 | DAL: parameterized reads and writes, injected sessions | `app/repositories/` |
 | Shared immutable values | `app/domain.py`, `app/analysis_domain.py`, `app/ml/domain.py`, `etl/step_result.py` |
-| Classifier metadata, constructors and binary metrics | `app/ml/` |
+| Classifier and regressor metadata, constructors and metrics | `app/ml/` |
 | Dependency wiring / application entry | `app/dependencies.py`, `app/main.py` |
 | Pipeline transaction owner | `etl/import_runner.py`; repositories never commit |
 | Browser: network, model, view and controller modules | `app/static/js/` |
+
+## Lab 6 - one-year forecast
+
+With an existing pilot installation, update the environment with `python -m pip install -r requirements.txt` inside the project virtual environment. No reimport or new migration is needed. Open [Forecast](http://127.0.0.1:8000/forecast), keep World Bank under-five mortality and Romania, and run the last-value baseline. Select Random forest and tick **Explain the forecast with SHAP**. To reproduce the best forest set **Rows per leaf** to 1, keep 300 trees, depth 0 (unlimited) and three previous years.
+
+One row is a country-year. Use one to five consecutive years of the same indicator from that country. The last observed year is held out for all countries. Only after scoring does the service refit on all complete rows and predict the following year. With the pilot, the test is 2023 and the forecast is 2024. The table compares MAE, RMSE and R² on the same countries. Python Plotly supplies the history, global importance and local waterfall. SHAP attributes the forest output to earlier values. It cannot infer the causes of mortality.
+
+- `GET /api/ml/regressors` returns the available models, parameter limits and explanation support.
+- `POST /api/ml/forecast/evaluations` accepts a JSON request such as `{"algorithm":"forest","country_iso3":"ROU","indicator_code":"SH.DYN.MORT","lags":3,"parameters":{"min_samples_leaf":1},"explain":true}`. An unknown model or series returns 404. Bad settings, insufficient data and SHAP for the naive method return 422.
 
 ## Lab 5 - statistical analysis and classification
 
@@ -107,7 +126,7 @@ Useful URLs: [Romania 2023](http://127.0.0.1:8000/?country=ROU&year_from=2023&ye
 | Reproduction | This README and the [detailed guide](docs/lab2_setup.md) |
 | AI assistance and delivery review | [Prompts and commit trace](docs/prompts/lab2.md), [checklist](docs/lab2-checklist.md) |
 
-Lab 2 is preserved on [`master`](https://github.com/AndreiBujor18/childhealth-explorer/tree/master) at its submitted version. **Labs 3–5 are delivered on `main`**. The earlier [`codex/lab3-ui-prototype`](https://github.com/AndreiBujor18/childhealth-explorer/tree/codex/lab3-ui-prototype) branch is a historical design reference. No separate report PDF is required for Labs 2–5.
+Lab 2 is preserved on [`master`](https://github.com/AndreiBujor18/childhealth-explorer/tree/master) at its submitted version. **Labs 3–6 are delivered on `main`**. The earlier [`codex/lab3-ui-prototype`](https://github.com/AndreiBujor18/childhealth-explorer/tree/codex/lab3-ui-prototype) branch is a historical design reference. No separate report PDF is required for Labs 2–6.
 
 ## Setup from scratch (Windows / PowerShell)
 
@@ -120,7 +139,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-`requirements.txt` gives dependency ranges; `requirements-lock.txt` pins the active Lab 5 application, statistics, ML and test environment verified with Python 3.14.6 on Windows. Notebook tools are optional in `requirements-notebook.txt`; historical diagram/report tools are in `requirements-design.txt`.
+`requirements.txt` gives dependency ranges; `requirements-lock.txt` pins the active Lab 6 application, statistics, ML and test environment verified with Python 3.14.6 on Windows. Notebook tools are optional in `requirements-notebook.txt`; historical diagram/report tools are in `requirements-design.txt`.
 
 For a new local PostgreSQL installation, download the **Windows x86-64 ZIP** from the [official EDB page](https://www.enterprisedb.com/download-postgresql-binaries), extract `pgsql` into `.local/pgsql`, then run:
 
@@ -180,6 +199,21 @@ The historical Lab 2 SQL checker is read-only and executes [lab2_checks.sql](db/
 
 ## Tests
 
+With PostgreSQL running, use the project environment for the full check. `pytest-cov` measures statements and branches in `app/` and `etl/`. The current combined floor is 85%. For a separate test server, point both `DATABASE_URL` and `TEST_DATABASE_URL` at that server before running. Tests use isolated schemas. CI provisions a fresh PostgreSQL 16 service.
+
+```powershell
+$env:LAB2_TEST_DATABASE='1'
+.\.venv\Scripts\python.exe -m pytest --cov --cov-report=term-missing
+Remove-Item Env:LAB2_TEST_DATABASE
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m ruff check app etl scripts tests migrations
+npm test
+```
+
+With the local server and imported pilot, `.\.venv\Scripts\python.exe -m scripts.check_lab6` reproduces the five runs and updates [forecast evidence](docs/evidence/lab6-forecasts.json). It independently checks the errors, SHAP sums and paired rows without writing to the database.
+
+### Earlier checks
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q --basetemp=tmp/pytest
 .\.venv\Scripts\python.exe -m ruff check app etl scripts tests migrations
@@ -194,7 +228,7 @@ $env:LAB2_TEST_DATABASE='1'
 Remove-Item Env:LAB2_TEST_DATABASE
 ```
 
-Optional JavaScript tests use Node.js 22+ and built-in modules only: `npm test`.
+JavaScript tests use Node.js 22+ and built-in modules only: `npm test`.
 No `npm install` is needed. With the app running, execute
 `.\.venv\Scripts\python.exe -m scripts.check_lab4` for 19 read-only HTTP checks.
 This refreshes `docs/evidence/lab4-http-checks.json`; it never imports data.

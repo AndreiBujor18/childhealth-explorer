@@ -1,50 +1,51 @@
-# Architecture and data model
+# ChildHealth Explorer architecture
 
-## Five-layer architecture
+## How observations reach the browser
 
 ```mermaid
-flowchart TB
-  subgraph External[1. External sources]
-    U[UNICEF SDMX API - vaccination]
-    W[World Bank API - mortality and context]
-    X[Third API - future extension]
-  end
-  U --> A[2. Independent Python adapters]
-  W --> A
-  X -. new adapter .-> A
-  A --> C[Common contract and validation]
-  A --> R[Raw JSON cache and metadata]
-  C --> L[Loading and updates - later stage]
-  L --> D[(3. PostgreSQL - project database)]
-  D --> B[4. FastAPI - parameterized queries]
-  D --> M[Analysis and ML - Python]
-  M <--> B
-  B --> F[5. Web interface - filters, maps, charts, estimates]
+flowchart TD
+    APIs["UNICEF, World Bank, WHO, OWID"] --> Extract["Source adapters and pagination"]
+    Extract --> Files["Local raw files and checksums"]
+    Files --> Clean["Transform, validate and flag outliers"]
+    Clean --> Import["Import runner and transaction"]
+    Import --> Write["Import repository"]
+    Write --> DB[(PostgreSQL)]
+    Browser["Browser"] -->|HTTP| Controllers["FastAPI page and API controllers"]
+    Controllers --> Services["Observation, period, analysis, classification and forecast services"]
+    Services --> Read["Read repositories"]
+    Read -->|SQLAlchemy queries| DB
+    DB -->|Results| Read
+    Read -->|Domain values| Services
+    Services --> ML["Statistics, regressors, classifiers and SHAP"]
+    ML -->|Numbers| Services
+    Services -->|Reports| Controllers
+    Controllers --> Presentation["Jinja templates, response DTOs and Plotly figures"]
+    Presentation -->|HTML or JSON| Browser
+    Controllers --> ETL["ETL service for explicit pipeline actions"]
+    ETL --> Extract
+    ETL --> Import
 ```
 
-Only the import pipeline will contact external sources and write observations to PostgreSQL. The application API and analysis modules will read the project database, and the interface will use the backend. Browsing will therefore be independent of UNICEF/World Bank response times, and the same data version can be reused to reproduce results. Table creation and migrations are administrative operations separate from data imports.
+The observation browser reads PostgreSQL. External providers are contacted during extraction. The CLI and web pipeline actions share the same import logic. The import runner owns each transaction so a failed indicator cannot leave a partial update with a successful log. Repositories receive an existing SQLAlchemy session and issue queries without committing or rolling back.
 
-Source access, normalization, validation and the empty database work in Lab 1. Production loading, application endpoints, ML and the connected interface are planned for later stages.
+## Responsibilities
 
-Diagrams for the report and presentation:
+- **Wiring.** `app/main.py` registers routes and static assets. FastAPI uses `app/dependencies.py` to supply services and repositories per request. Tests can substitute services or run the DAL against a temporary schema.
+- **Presentation.** Controllers translate HTTP input and domain errors, render Jinja templates or return typed Pydantic response models (DTOs). The JSON endpoints appear in `/api/docs`. The presentation layer creates Plotly figures in Python. Local Plotly.js renders the resulting data and axes.
+- **Services.** Domain rules, row eligibility, alignment, statistics and ML evaluation live in `app/services/`. Services return plain values. The estimator definitions and metrics in `app/ml/` have no database or browser dependencies.
+- **Browser.** Only `api-client.js` sends requests. Page controllers cancel outdated requests and check their identity before rendering. Models validate and format values. Views own the DOM. Classification and forecasting share metadata-driven controls. The period chart and the session-only classifier comparison are assembled in JavaScript.
 
-- [Application architecture](diagrams/application-architecture.svg)
-- [Database entity-relationship diagram](diagrams/database-erd.svg)
+## Pages and decisions
 
-Dashed boxes and descriptions distinguish planned components from existing ones. The diagram is the Lab 1 design; UI implementation is reserved for Lab 3. The earlier prototype is preserved on the separate `codex/lab3-ui-prototype` branch.
-
-## Component contracts
-
-| Connection | Data and responsibilities |
+| Page | Data path and purpose |
 |---|---|
-| Sources -> adapters | HTTP GET, source-specific JSON, pagination and retries |
-| Adapters -> validation | `source_name`, `indicator_code`, `country_iso3`, `year`, `sex`, `value` |
-| Import -> PostgreSQL | Units and definitions stored separately; loading requires validation, transactions and upserts |
-| FastAPI -> PostgreSQL | Parameterized SQLAlchemy queries; country, indicator and year filters |
-| FastAPI <-> analysis/ML | Analysis reads the project data; the model will return an estimate, model version and evaluated performance |
-| FastAPI -> interface | Jinja2 pages and API responses; Plotly charts in the final implementation |
+| `/` | Server-rendered, paginated observations, filters and pipeline controls. Browsing works without JavaScript. |
+| `/period-averages` | SQL groups observations by period. The service aligns missing cells. The browser builds a Chart.js comparison. |
+| `/analysis` | One mean per country and indicator feeds correlations and OLS. The API returns the fitted lines, statistics and country points. |
+| `/classification` | Early-period features predict a thresholded reduction. Imputation and scaling are fitted on training folds. The session comparison disappears on reload. |
+| `/forecast` | Annual values become calendar lags within each country. The last year scores the forest and naive rule on paired rows. A separate final fit supplies the next prediction and optional SHAP values. |
 
-Model training and saved model files are a separate future workflow. Models will not be retrained on every page view.
+The distinction between country means and country-years determines the evaluation split. Classifiers hold out countries. The forecast holds out a year across all countries. A selected country changes the displayed forecast while the evaluation still covers all eligible countries. Models are fitted on request and no experiment records are persisted. See the [forecast model card](model_cards/forecast.md).
 
 ## Entity-relationship diagram
 
@@ -81,6 +82,7 @@ erDiagram
     smallint year
     varchar sex
     numeric value
+    boolean is_outlier
     timestamptz imported_at
   }
   IMPORT_LOG {
@@ -95,28 +97,13 @@ erDiagram
 
 `import_log` is a separate audit table without foreign keys, following the lab design.
 
-## Justified changes to the reference schema
 
-- **Unique `(source_id, code)` for indicators**, instead of a globally unique code: two APIs may use the same code or publish the same concept. `indicator_id` identifies the series and source; observations do not need a redundant `source_id`.
-- **`concept_code`** identifies a shared concept when source codes differ. It does not establish equivalence: units, definitions and populations must be checked.
-- **Indicator-level `age_group`** records the distinction between vaccination at the recommended age, under-five mortality and all-age indicators. Each indicator has a fixed reference population in this version.
-- **Longer code and unit fields** accommodate future API codes and explicit monetary units.
-- **Additional constraints** enforce years 1900-2100, sex codes `BTSX/MLE/FMLE` and nonnegative values. Missing values remain `NULL`; indicator-specific limits, such as percentages from 0 to 100, are validated before loading.
-- The observation key `(country_iso3, indicator_id, year, sex)` and index `(indicator_id, year)` are retained. Future loading will use this key for `ON CONFLICT DO UPDATE`, within the same transaction as import logging.
+## Data integrity
 
-## Project structure
+The source and code together identify a series. Shared concept codes allow discovery but do not imply comparable units or independent evidence. The target uses World Bank under-five mortality only. Observations have a unique country, indicator, year and sex key for repeatable upserts. Missing values remain distinct from zero. The ETL keeps flagged outliers and logs the source URL and row count. The current Alembic revision is `0002`. Forecasting needs no schema change.
 
-```text
-app/                    connection, SQLAlchemy models, table creation
-config/                 topic, pilot sample and indicator catalog
-db/                     SQL design and PostgreSQL schema export
-etl/                    contracts, API adapters, cache and validation
-scripts/                local setup and schema verification
-docs/                   explanations, diagrams and evidence
-output/pdf/             submission report
-notebooks/              reserved for exploration and ML
-tests/                  JSON, pagination and extensibility checks
-.local/                 PostgreSQL, pgAdmin and server data (ignored)
-.venv/                  Python environment (ignored)
-.env                    local connection and password (ignored)
-```
+## Verification
+
+[Architecture tests](../tests/test_architecture.py) check imports and transaction ownership. Service tests use synthetic histories, API tests inject fake services or readers, and repository tests roll back isolated PostgreSQL schemas. The [workflow](../.github/workflows/tests.yml) checks Python coverage including branches and runs JavaScript tests. [Lab 6 results](lab6_results.md) document the real-data check separately.
+
+The [original design](diagrams/application-architecture.svg) and [original ER diagram](diagrams/database-erd.svg) are preserved as Lab 1 artifacts.
