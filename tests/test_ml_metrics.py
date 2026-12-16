@@ -7,7 +7,9 @@ from app.ml.metrics import binary_metrics
 
 
 def test_known_binary_metrics_and_fixed_negative_positive_axis_order():
-    matrix, metrics = binary_metrics([0] * 5 + [1] * 5, [0, 0, 0, 1, 1, 0, 1, 1, 1, 1])
+    actual_labels = [0] * 5 + [1] * 5
+    predicted_labels = [0, 0, 0, 1, 1, 0, 1, 1, 1, 1]
+    matrix, metrics = binary_metrics(actual_labels, predicted_labels)
     assert matrix == ((3, 2), (1, 4))
     assert metrics.sensitivity == 4 / 5
     assert metrics.specificity == 3 / 5

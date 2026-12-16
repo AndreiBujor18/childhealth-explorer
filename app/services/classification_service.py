@@ -75,6 +75,45 @@ def _number(value):
     return value if isfinite(value) else None
 
 
+def _index_means(rows):
+    means = {}
+    for row in rows:
+        key = (row.country_iso3, row.indicator_code)
+        if key in means:
+            raise InvalidQueryError('The country dataset contains duplicate indicator aggregates.')
+        means[key] = row
+    return means
+
+
+def _holdout_indices(labels, query: ClassificationQuery):
+    try:
+        training_indices, test_indices = train_test_split(
+            np.arange(len(labels)),
+            test_size=query.test_size,
+            random_state=query.random_state,
+            stratify=labels,
+        )
+    except ValueError as error:
+        raise InvalidQueryError(
+            'The holdout split must leave both classes in training and testing. '
+            'Use a larger dataset or a different holdout fraction.'
+        ) from error
+    if len(set(labels[training_indices])) != 2 or len(set(labels[test_indices])) != 2:
+        raise InvalidQueryError('The holdout split must contain both classes in training and testing.')
+    return training_indices, test_indices
+
+
+def _classification_pipeline(query: ClassificationQuery, parameters: dict) -> Pipeline:
+    # Imputation and scaling must learn only from each fold's training countries.
+    imputer = SimpleImputer(strategy=query.imputation, keep_empty_features=True)
+    steps = [('imputer', imputer)]
+    if query.scale:
+        steps.append(('scaler', StandardScaler()))
+    classifier = create_estimator(query.algorithm, parameters, random_state=query.random_state)
+    steps.append(('classifier', classifier))
+    return Pipeline(steps)
+
+
 class ClassificationService:
     def __init__(self, repository: AnalysisReader):
         self._repository = repository
@@ -86,66 +125,84 @@ class ClassificationService:
     def build_dataset(self, query: ClassificationQuery) -> ClassificationDataset:
         """Use only early features; later mortality supplies the label and never a feature."""
         _validate(query)
+        return self._build_dataset(query)
+
+    def _build_dataset(self, query: ClassificationQuery) -> ClassificationDataset:
         for code in (*FEATURES, TARGET):
             if self._repository.find_indicator(code) is None:
                 raise UnknownIndicatorError(f'Unknown indicator {code!r}.')
         early_rows = self._repository.country_means((*FEATURES, TARGET), query.first_year, query.last_year)
-        late_rows = self._repository.country_means((TARGET,), query.outcome_first_year, query.outcome_last_year)
+        outcome_rows = self._repository.country_means((TARGET,), query.outcome_first_year, query.outcome_last_year)
 
-        def index(rows):
-            result = {}
-            for row in rows:
-                key = (row.country_iso3, row.indicator_code)
-                if key in result:
-                    raise InvalidQueryError('The country dataset contains duplicate indicator aggregates.')
-                result[key] = row
-            return result
+        early_means = _index_means(early_rows)
+        outcome_means = _index_means(outcome_rows)
+        countries = {row.country_iso3: row.country_name for row in (*early_rows, *outcome_rows)}
+        early_year_count = query.last_year - query.first_year + 1
+        outcome_year_count = query.outcome_last_year - query.outcome_first_year + 1
+        samples = []
+        exclusions = []
+        partially_missing_count = 0
+        incomplete_years_count = 0
 
-        early, late = index(early_rows), index(late_rows)
-        countries = {row.country_iso3: row.country_name for row in (*early_rows, *late_rows)}
-        samples, exclusions = [], []
-        partial, incomplete_years = 0, 0
-        for iso3, name in sorted(countries.items()):
-            initial_row = early.get((iso3, TARGET))
-            final_row = late.get((iso3, TARGET))
-            initial = _number(initial_row.mean) if initial_row else None
-            final = _number(final_row.mean) if final_row else None
-            if initial is None or final is None:
-                exclusions.append(ClassificationExclusion(iso3, name, 'Missing mortality in one or both periods.'))
+        for iso3, country_name in sorted(countries.items()):
+            initial_row = early_means.get((iso3, TARGET))
+            final_row = outcome_means.get((iso3, TARGET))
+            initial_mortality = _number(initial_row.mean) if initial_row else None
+            final_mortality = _number(final_row.mean) if final_row else None
+            if initial_mortality is None or final_mortality is None:
+                reason = 'Missing mortality in one or both periods.'
+                exclusions.append(ClassificationExclusion(iso3, country_name, reason))
                 continue
-            if initial <= 0 or final < 0:
-                exclusions.append(ClassificationExclusion(iso3, name, 'Mortality cannot define a valid reduction.'))
+            if initial_mortality <= 0 or final_mortality < 0:
+                reason = 'Mortality cannot define a valid reduction.'
+                exclusions.append(ClassificationExclusion(iso3, country_name, reason))
                 continue
-            reduction = 100.0 * ((initial - final) / initial)
-            if not isfinite(reduction):
-                exclusions.append(ClassificationExclusion(iso3, name, 'Mortality reduction is not finite.'))
+
+            reduction_percent = 100.0 * ((initial_mortality - final_mortality) / initial_mortality)
+            if not isfinite(reduction_percent):
+                reason = 'Mortality reduction is not finite.'
+                exclusions.append(ClassificationExclusion(iso3, country_name, reason))
                 continue
-            feature_values, used_rows = [], [initial_row, final_row]
+
+            feature_values = []
+            used_early_rows = [initial_row]
             for code in FEATURES:
-                row = early.get((iso3, code))
-                value = _number(row.mean) if row else None
+                feature_row = early_means.get((iso3, code))
+                value = _number(feature_row.mean) if feature_row else None
                 if value is not None and code == 'NY.GDP.PCAP.PP.KD':
                     value = float(np.log10(value)) if value > 0 else None
                 feature_values.append(np.nan if value is None else value)
-                if row and value is not None:
-                    used_rows.append(row)
-            missing = sum(np.isnan(value) for value in feature_values)
-            if missing == len(FEATURES):
-                exclusions.append(ClassificationExclusion(iso3, name, 'All early-period features are missing.'))
+                if value is not None:
+                    used_early_rows.append(feature_row)
+
+            missing_features = sum(np.isnan(value) for value in feature_values)
+            if missing_features == len(FEATURES):
+                reason = 'All early-period features are missing.'
+                exclusions.append(ClassificationExclusion(iso3, country_name, reason))
                 continue
-            partial += missing > 0
-            # Report incomplete source coverage rather than silently pretending all five years exist.
-            early_length = query.last_year - query.first_year + 1
-            late_length = query.outcome_last_year - query.outcome_first_year + 1
-            incomplete_years += any(row.available_years < (late_length if row is final_row else early_length)
-                                    for row in used_rows)
-            samples.append(CountrySample(iso3, name, tuple(feature_values),
-                                         int(reduction >= query.reduction_threshold_percent), reduction))
-        return ClassificationDataset(tuple(samples), tuple(exclusions), int(partial), int(incomplete_years))
+            if missing_features > 0:
+                partially_missing_count += 1
+
+            incomplete_early_period = any(row.available_years < early_year_count for row in used_early_rows)
+            if incomplete_early_period or final_row.available_years < outcome_year_count:
+                incomplete_years_count += 1
+            samples.append(CountrySample(
+                country_iso3=iso3,
+                country_name=country_name,
+                features=tuple(feature_values),
+                label=int(reduction_percent >= query.reduction_threshold_percent),
+                reduction_percent=reduction_percent,
+            ))
+        return ClassificationDataset(
+            samples=tuple(samples),
+            exclusions=tuple(exclusions),
+            partially_missing_count=partially_missing_count,
+            incomplete_years_count=incomplete_years_count,
+        )
 
     def evaluate(self, query: ClassificationQuery) -> ClassificationReport:
         parameters = _validate(query)
-        dataset = self.build_dataset(query)
+        dataset = self._build_dataset(query)
         samples = dataset.samples
         labels = np.asarray([sample.label for sample in samples], dtype=int)
         class_counts = tuple(int(np.count_nonzero(labels == label)) for label in (0, 1))
@@ -153,42 +210,49 @@ class ClassificationService:
             raise InvalidQueryError('At least two countries in each outcome class are needed for validation. '
                                     f'Available classes: negative={class_counts[0]}, positive={class_counts[1]}.')
         features = np.asarray([sample.features for sample in samples], dtype=float)
-        indices = np.arange(len(samples))
         if query.validation == 'holdout':
-            try:
-                train, evaluated = train_test_split(indices, test_size=query.test_size,
-                                                    random_state=query.random_state, stratify=labels)
-            except ValueError as exc:
-                raise InvalidQueryError('The holdout split must leave both classes in training and testing. '
-                                        'Use a larger dataset or a different holdout fraction.') from exc
-            if len(set(labels[train])) != 2 or len(set(labels[evaluated])) != 2:
-                raise InvalidQueryError('The holdout split must contain both classes in training and testing.')
-            training_count = len(train)
+            training_indices, test_indices = _holdout_indices(labels, query)
+            training_count = len(training_indices)
         else:
-            evaluated = indices
+            # Leave-one-out evaluates each country once, training on all other countries.
+            test_indices = np.arange(len(samples))
             training_count = len(samples) - 1
         if query.algorithm == 'knn' and parameters['k'] > training_count:
             raise InvalidQueryError(f'k must not exceed the smallest training fold ({training_count} countries).')
-        steps = [('imputer', SimpleImputer(strategy=query.imputation, keep_empty_features=True))]
-        if query.scale:
-            steps.append(('scaler', StandardScaler()))
-        steps.append(('classifier', create_estimator(query.algorithm, parameters,
-                                                     random_state=query.random_state)))
-        pipeline = Pipeline(steps)
+
+        pipeline = _classification_pipeline(query, parameters)
         if query.validation == 'holdout':
-            pipeline.fit(features[train], labels[train])
-            predictions = pipeline.predict(features[evaluated])
+            pipeline.fit(features[training_indices], labels[training_indices])
+            predictions = pipeline.predict(features[test_indices])
         else:
             predictions = cross_val_predict(pipeline, features, labels, cv=LeaveOneOut(), n_jobs=1)
-        matrix, metrics = binary_metrics(labels[evaluated], predictions)
-        countries = tuple(CountryPrediction(samples[index].country_iso3, samples[index].country_name,
-                                             int(labels[index]), int(predicted), samples[index].reduction_percent)
-                          for index, predicted in zip(evaluated, predictions))
-        settings = ClassificationSettings(query.algorithm, parameters, query.validation,
-                                           query.first_year, query.last_year,
-                                           query.outcome_first_year, query.outcome_last_year,
-                                           query.reduction_threshold_percent, query.test_size,
-                                           query.random_state, query.scale, query.imputation)
+
+        confusion_matrix, metrics = binary_metrics(labels[test_indices], predictions)
+        country_predictions = []
+        for index, predicted_label in zip(test_indices, predictions, strict=True):
+            sample = samples[index]
+            country_predictions.append(CountryPrediction(
+                country_iso3=sample.country_iso3,
+                country_name=sample.country_name,
+                actual=sample.label,
+                predicted=int(predicted_label),
+                reduction_percent=sample.reduction_percent,
+            ))
+
+        settings = ClassificationSettings(
+            algorithm=query.algorithm,
+            parameters=parameters,
+            validation=query.validation,
+            first_year=query.first_year,
+            last_year=query.last_year,
+            outcome_first_year=query.outcome_first_year,
+            outcome_last_year=query.outcome_last_year,
+            reduction_threshold_percent=query.reduction_threshold_percent,
+            test_size=query.test_size,
+            random_state=query.random_state,
+            scale=query.scale,
+            imputation=query.imputation,
+        )
         warnings = ['Retrospective country-level association; this does not establish causation.',
                     'Changing the seed or threshold after inspecting scores can overstate performance.']
         if len(samples) < 50:
@@ -198,6 +262,17 @@ class ClassificationService:
         if dataset.incomplete_years_count:
             warnings.append(f'{dataset.incomplete_years_count} included countries have an aggregate '
                             'based on fewer years than requested.')
-        return ClassificationReport(settings, len(samples), training_count, len(evaluated), class_counts,
-                                    FEATURE_NAMES, dataset.partially_missing_count, dataset.exclusions,
-                                    matrix, metrics, countries, tuple(warnings))
+        return ClassificationReport(
+            settings=settings,
+            sample_count=len(samples),
+            training_count=training_count,
+            evaluated_count=len(test_indices),
+            class_counts=class_counts,
+            feature_names=FEATURE_NAMES,
+            partially_missing_count=dataset.partially_missing_count,
+            exclusions=dataset.exclusions,
+            confusion_matrix=confusion_matrix,
+            metrics=metrics,
+            predictions=tuple(country_predictions),
+            warnings=tuple(warnings),
+        )
