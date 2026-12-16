@@ -65,3 +65,24 @@ The [workflow](../.github/workflows/tests.yml) runs on pushes to main and pull r
 Run the [README checks](../README.md#tests), then start the application with the imported pilot and run `python -m scripts.check_lab6`. The [live check](../scripts/check_lab6.py) calls eight pages and metadata routes, evaluates five configurations, validates three error cases and recomputes MAE, RMSE and R² from country predictions. The [saved responses](evidence/lab6-forecasts.json) include requests, predictions and explanations without the Plotly payloads. Nothing is imported.
 
 The local suite passed with 264 Python tests and 34 JavaScript tests. Ruff and the dependency check passed. A Chrome check exercised the naive forecast, the smaller-leaf forest with SHAP, a country change, removal of stale explanations, a narrow viewport and a Lab 5 KNN evaluation. The [model card](model_cards/forecast.md) describes appropriate uses and limitations.
+
+### Follow-up review, 2026-12-16
+
+The review reconstructed the mortality features independently with PostgreSQL window functions on the complete panel and fitted the four forests separately. All 100 country predictions across the five evaluations matched, as did their metrics and Romania's next-year values. Repeating the live check reproduced the saved evidence, including SHAP effects. The database still held 4,309 observations, 335 flags and 36 import logs, with zero duplicate natural keys.
+
+The live API also handled all nine indicators with one through five lags (45 SHAP checks with ten trees), all 20 countries with the naive mortality rule and ten malformed or unsupported requests after the correction. The earlier HTTP suites passed 19 Lab 4 and 28 Lab 5 checks.
+
+- A NUL character in an indicator code previously reached PostgreSQL and returned HTTP 500. The forecast request now rejects it with JSON 422. A regression test checks that no lookup occurs.
+- At 320 px the score table forced the chart and page to overflow. The page now fits at 320, 390, 768 and 1280 px. The [optional layout check](../scripts/check_forecast_layout.cjs) runs with `node scripts/check_forecast_layout.cjs` when Chrome, the Playwright Node module and the local pilot are available. Additional Chrome checks confirmed that a cancelled request cannot replace the new country and that scores remain visible when Plotly is unavailable.
+
+After both corrections, **265 Python tests and 34 JavaScript tests passed locally** with 91.62% combined coverage. The separate browser check is outside the Node unit test count.
+
+### Reading the forecast code
+
+Start with `ForecastService.evaluate` in the [forecast service](../app/services/forecast_service.py). With three previous years, the 2023 example pairs the 2023 observation with `previous_values` from 2022, 2021 and 2020, in that order. The first value also supplies the naive prediction.
+
+1. `_split_by_year` puts 2023 in the test set. `evaluation_model` learns from 400 earlier country-years. Both methods are scored on the same 20 countries.
+2. `final_model` learns from all 420 examples after scoring. It uses 2023, 2022 and 2021 to predict 2024 for the selected country.
+3. The [API controller](../app/controllers/api/forecast_api.py) adds the trend and any requested [SHAP charts](../app/controllers/api/figures.py). The [forecast view](../app/static/js/forecast-view.js) displays scores, country predictions and explanations separately.
+
+The readability review on 2026-12-16 compared 15 JSON responses before and after the changes. The API schema, model options, relationship analysis, six classification runs and five forecast runs matched, including chart data. The five saved forecast reports also reproduced exactly. All 265 Python and 34 JavaScript tests passed locally. Combined coverage was 91.99% (1,953 of 2,079 statements and 366 of 442 branches).
