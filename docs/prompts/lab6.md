@@ -15,3 +15,4 @@ Read-only review of the two PDFs and the project. Proposed a forecast of under-f
 Results, decisions and corrections by commit follow. The scope is Tasks 6.1–6.6. The optional extensions are separate from the required forecast.
 
 - **Lab 6: define the chronological forecast and comparison plan** — Task 6.1 and this record. Chose a single World Bank mortality series to avoid counting the same estimates across providers. Fixed the comparisons before fitting.
+- **Lab 6: read annual country series for a single provider** — Added YearValue, the reader contract, the DAL query and PostgreSQL tests. Retained flagged rows and excluded nulls and sex-specific observations.

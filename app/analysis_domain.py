@@ -5,6 +5,20 @@ from app.domain import IndicatorInfo
 
 
 @dataclass(frozen=True)
+class YearValue:
+    country_iso3: str
+    country_name: str
+    year: int
+    value: float
+
+
+class YearlyReader(Protocol):
+    def find_indicator(self, code: str) -> IndicatorInfo | None: ...
+
+    def all_yearly_values(self, code: str) -> tuple[YearValue, ...]: ...
+
+
+@dataclass(frozen=True)
 class CountryMean:
     country_iso3: str
     country_name: str

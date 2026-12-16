@@ -19,26 +19,33 @@ LOG10_INDICATORS = frozenset({'NY.GDP.PCAP.PP.KD', 'NY.GDP.PCAP.CD'})
 def _validate(query: RelationshipQuery) -> tuple[str, ...]:
     if not 1900 <= query.first_year <= query.last_year <= 2100:
         raise InvalidQueryError('Years must be ordered and between 1900 and 2100.')
-    codes = (query.x_code, query.y_code) + ((query.control_code,) if query.control_code else ())
+    codes = (query.x_code, query.y_code)
+    if query.control_code:
+        codes += (query.control_code,)
     if len(set(codes)) != len(codes):
         raise InvalidQueryError('Select different indicators for x, y and the optional control.')
     return codes
 
 
 def _country_points(rows: tuple[CountryMean, ...], codes: tuple[str, ...]):
-    countries: dict[str, dict[str, CountryMean]] = {}
+    predictor_code, outcome_code = codes[:2]
+    control_code = codes[2] if len(codes) == 3 else None
+    countries: dict[str, CountryMean] = {}
+    means_by_country: dict[str, dict[str, CountryMean]] = {}
     for row in rows:
         if row.indicator_code not in codes:
             continue
-        values = countries.setdefault(row.country_iso3, {})
+        countries.setdefault(row.country_iso3, row)
+        values = means_by_country.setdefault(row.country_iso3, {})
         if row.indicator_code in values:
             raise InvalidQueryError('Country means must contain one value per country and indicator.')
         values[row.indicator_code] = row
 
     points = []
     excluded = []
-    for iso3, values in sorted(countries.items(), key=lambda item: next(iter(item[1].values())).country_name):
-        country = next(iter(values.values()))
+    for country in sorted(countries.values(), key=lambda row: row.country_name):
+        iso3 = country.country_iso3
+        values = means_by_country[iso3]
         transformed = {}
         reasons = []
         for code in codes:
@@ -59,35 +66,52 @@ def _country_points(rows: tuple[CountryMean, ...], codes: tuple[str, ...]):
         if reasons:
             excluded.append(ExcludedCountry(iso3, country.country_name, ' '.join(reasons)))
             continue
-        control_code = codes[2] if len(codes) == 3 else None
         points.append(RelationshipPoint(
-            iso3, country.country_name, country.region,
-            transformed[codes[0]], transformed[codes[1]],
-            transformed[control_code] if control_code else None,
-            values[codes[0]].available_years, values[codes[1]].available_years,
-            values[control_code].available_years if control_code else None,
-            0.0, None,
+            country_iso3=iso3,
+            country_name=country.country_name,
+            region=country.region,
+            x=transformed[predictor_code],
+            y=transformed[outcome_code],
+            control=transformed[control_code] if control_code else None,
+            x_available_years=values[predictor_code].available_years,
+            y_available_years=values[outcome_code].available_years,
+            control_available_years=values[control_code].available_years if control_code else None,
+            fitted=0.0,
+            fitted_adjusted=None,
         ))
     return tuple(points), tuple(excluded)
 
 
-def _fit(y: np.ndarray, design: np.ndarray) -> tuple[RegressionEstimate, np.ndarray]:
-    if np.linalg.matrix_rank(design) != design.shape[1]:
+def _fit_regression(
+    outcome_values: np.ndarray,
+    predictor_values: np.ndarray,
+    control_values: np.ndarray | None = None,
+) -> tuple[RegressionEstimate, np.ndarray]:
+    # The first column estimates the intercept. The second estimates the slope of interest.
+    columns = [np.ones(len(outcome_values)), predictor_values]
+    if control_values is not None:
+        columns.append(control_values)
+    design_matrix = np.column_stack(columns)
+    if np.linalg.matrix_rank(design_matrix) != design_matrix.shape[1]:
         raise InvalidQueryError('Regression predictors must vary independently; the design is rank deficient.')
-    fit = sm.OLS(y, design).fit()
-    interval = fit.conf_int(alpha=0.05)[1]
-    coefficient = RegressionEstimate(
-        intercept=float(fit.params[0]), slope=float(fit.params[1]),
-        ci_low=float(interval[0]), ci_high=float(interval[1]),
-        p_value=float(fit.pvalues[1]), r_squared=float(fit.rsquared),
-        control_coefficient=float(fit.params[2]) if design.shape[1] == 3 else None,
+
+    fitted_model = sm.OLS(outcome_values, design_matrix).fit()
+    slope_lower, slope_upper = fitted_model.conf_int(alpha=0.05)[1]
+    estimate = RegressionEstimate(
+        intercept=float(fitted_model.params[0]),
+        slope=float(fitted_model.params[1]),
+        ci_low=float(slope_lower),
+        ci_high=float(slope_upper),
+        p_value=float(fitted_model.pvalues[1]),
+        r_squared=float(fitted_model.rsquared),
+        control_coefficient=float(fitted_model.params[2]) if control_values is not None else None,
     )
     if not all(isfinite(value) for value in (
-        coefficient.intercept, coefficient.slope, coefficient.ci_low,
-        coefficient.ci_high, coefficient.p_value, coefficient.r_squared,
+        estimate.intercept, estimate.slope, estimate.ci_low,
+        estimate.ci_high, estimate.p_value, estimate.r_squared,
     )):
         raise InvalidQueryError('The selected data do not support finite regression estimates.')
-    return coefficient, np.asarray(fit.predict(design))
+    return estimate, np.asarray(fitted_model.predict(design_matrix))
 
 
 class AnalysisService:
@@ -107,13 +131,13 @@ class AnalysisService:
         minimum = 4 if query.control_code else 3
         if len(points) < minimum:
             raise InvalidQueryError(f'At least {minimum} countries with complete data are needed.')
-        x = np.asarray([point.x for point in points], dtype=float)
-        y = np.asarray([point.y for point in points], dtype=float)
-        if np.ptp(x) == 0 or np.ptp(y) == 0:
+        predictor_values = np.asarray([point.x for point in points], dtype=float)
+        outcome_values = np.asarray([point.y for point in points], dtype=float)
+        if np.ptp(predictor_values) == 0 or np.ptp(outcome_values) == 0:
             raise InvalidQueryError('Both x and y must vary between countries.')
 
-        pearson_result = stats.pearsonr(x, y)
-        spearman_result = stats.spearmanr(x, y)
+        pearson_result = stats.pearsonr(predictor_values, outcome_values)
+        spearman_result = stats.spearmanr(predictor_values, outcome_values)
         pearson = CorrelationEstimate(float(pearson_result.statistic), float(pearson_result.pvalue))
         spearman = CorrelationEstimate(float(spearman_result.statistic), float(spearman_result.pvalue))
         if not all(isfinite(value) for value in (
@@ -121,19 +145,33 @@ class AnalysisService:
         )):
             raise InvalidQueryError('The selected data do not support finite correlations.')
 
-        simple, fitted = _fit(y, np.column_stack((np.ones(len(points)), x)))
-        adjusted = None
-        fitted_adjusted = None
+        simple_regression, simple_predictions = _fit_regression(outcome_values, predictor_values)
+        adjusted_regression = None
+        adjusted_predictions = None
         if query.control_code:
-            control = np.asarray([point.control for point in points], dtype=float)
-            adjusted, fitted_adjusted = _fit(y, np.column_stack((np.ones(len(points)), x, control)))
-        points = tuple(replace(
-            point, fitted=float(fitted[index]),
-            fitted_adjusted=float(fitted_adjusted[index]) if fitted_adjusted is not None else None,
-        ) for index, point in enumerate(points))
+            control_values = np.asarray([point.control for point in points], dtype=float)
+            adjusted_regression, adjusted_predictions = _fit_regression(
+                outcome_values, predictor_values, control_values
+            )
+
+        fitted_points = []
+        for index, point in enumerate(points):
+            adjusted_value = float(adjusted_predictions[index]) if adjusted_predictions is not None else None
+            fitted_points.append(replace(
+                point,
+                fitted=float(simple_predictions[index]),
+                fitted_adjusted=adjusted_value,
+            ))
         return RelationshipReport(
-            query, indicators[query.x_code], indicators[query.y_code],
-            indicators[query.control_code] if query.control_code else None,
-            points, excluded, pearson, spearman, simple, adjusted,
-            tuple(code for code in codes if code in LOG10_INDICATORS),
+            query=query,
+            x_indicator=indicators[query.x_code],
+            y_indicator=indicators[query.y_code],
+            control_indicator=indicators[query.control_code] if query.control_code else None,
+            points=tuple(fitted_points),
+            excluded=excluded,
+            pearson=pearson,
+            spearman=spearman,
+            simple_regression=simple_regression,
+            adjusted_regression=adjusted_regression,
+            log10_codes=tuple(code for code in codes if code in LOG10_INDICATORS),
         )
