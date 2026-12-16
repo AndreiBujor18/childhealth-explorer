@@ -27,3 +27,8 @@ def show_analysis(request: Request) -> HTMLResponse:
 @router.get('/classification', response_class=HTMLResponse)
 def show_classification(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, 'classification.html', {})
+
+
+@router.get('/forecast', response_class=HTMLResponse)
+def show_forecast(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, 'forecast.html', {})

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Forecast | ChildHealth Explorer{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='lab5.css') }}">
+<section class="intro">
+  <div><p class="eyebrow">One-year forecast</p>
+  <h1>What comes next for this country?</h1>
+  <p class="lede">Compare a random forest with carrying the last value forward. We test both across countries, then use the full history to forecast one more year.</p></div>
+</section>
+<section id="forecast-app" class="lab5-app" aria-label="Forecast experiment">
+  <form>
+    <div class="filters average-filters">
+      <label>Indicator<select name="indicator_code" required></select></label>
+      <label>Country to forecast<select name="country_iso3" required></select></label>
+      <label>Model<select name="algorithm" required></select></label>
+      <label>Previous years (lags)<input name="lags" type="number" min="1" max="5" value="3" required></label>
+      <p id="description" class="control-description"></p>
+      <div id="parameters" class="parameter-fields"></div>
+    </div>
+    <div class="experiment-actions"><button type="submit" disabled>Run forecast</button>
+      <span class="detail">Both sexes · Only consecutive years count.</span></div>
+  </form>
+  <p role="status" class="analysis-status" aria-live="polite">Loading forecast settings…</p>
+  <section id="forecast-results" hidden aria-labelledby="outlook">
+    <div class="table-heading"><h2 id="outlook"></h2><p id="reference"></p></div>
+    <p id="series" class="report-unit"></p>
+    <div class="evaluation-grid">
+      <div id="trend" class="plotly-figure" role="img" aria-label="Observed history and next year's forecast"></div>
+      <section>
+        <h3 id="test-year"></h3>
+        <div class="table-wrap"><table id="scores"></table></div>
+        <p id="verdict" class="analysis-target"></p>
+        <p class="report-unit">MAE is the average absolute error. RMSE gives more weight to large misses. Lower is better for both. R² compares predictions with the test mean and can be negative. A dash means it is undefined.</p>
+      </section>
+    </div>
+    <details class="analysis-details"><summary>See test results by country</summary>
+      <div class="table-wrap"><table id="country-scores"></table></div>
+    </details>
+  </section>
+</section>
+<section class="data-notes"><h2>Reading the forecast</h2><div class="notes-grid">
+  <p>Each training example uses the previous years of the same indicator in the same country. One model learns from all countries. We reserve the last observed year to measure errors, then refit with that year included.</p>
+  <p>A forest averages decision trees. It cannot predict beyond the range of its training targets. A single test year gives limited evidence about performance in later years or during sudden shocks.</p>
+</div></section>
+<noscript><p>Enable JavaScript to run forecasts or <a href="/">browse observations</a>.</p></noscript>
+{% endblock %}
+{% block scripts %}
+<script src="/assets/plotly.js"></script>
+<script type="module" src="{{ url_for('static', path='js/forecast-page.js') }}"></script>
+{% endblock %}
