@@ -12,6 +12,7 @@ class ForecastRequest(BaseModel):
     indicator_code: str = Field(default='SH.DYN.MORT', min_length=1, max_length=100)
     lags: int = Field(default=3, ge=1, le=5)
     parameters: dict[str, Any] = Field(default_factory=dict)
+    explain: bool = False
 
     def to_domain(self):
         return ForecastQuery(**self.model_dump())
@@ -31,6 +32,19 @@ class CountryScore(ResponseModel):
     naive: float
 
 
+class LagEffectResponse(ResponseModel):
+    lag: int
+    value: float
+    importance: float
+    contribution: float
+
+
+class ExplanationResponse(ResponseModel):
+    base_value: float
+    sample_count: int
+    effects: list[LagEffectResponse]
+
+
 class ForecastResponse(ResponseModel):
     settings: ForecastRequest
     indicator: IndicatorModel
@@ -44,3 +58,4 @@ class ForecastResponse(ResponseModel):
     predicted: float
     naive: float
     figure: FigureResponse
+    explanation: ExplanationResponse | None

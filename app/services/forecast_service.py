@@ -6,11 +6,13 @@ import numpy as np
 
 from app.analysis_domain import YearlyReader, YearValue
 from app.errors import InvalidQueryError, UnknownIndicatorError
-from app.ml.forecast import ForecastQuery, ForecastReport, Prediction
+from app.ml.forecast import Explanation, ForecastQuery, ForecastReport, LagEffect, Prediction
 from app.ml.metrics import regression_metrics
-from app.ml.regressors import REGRESSORS, make_regressor, regressor_settings
+from app.ml.regressors import REGRESSORS, get_regressor, make_regressor, regressor_settings
 
 MIN_TRAINING_ROWS = 10
+SHAP_SAMPLE_LIMIT = 100
+SHAP_SAMPLE_SEED = 42
 
 CountryHistory = dict[int, YearValue]
 
@@ -73,6 +75,33 @@ def _predict_test_year(model, test_examples: list[ForecastExample]) -> tuple[Pre
     return tuple(predictions)
 
 
+def explain(model, training_examples: list[ForecastExample], forecast_features: list[float]) -> Explanation:
+    """Compare global importance with signed effects for the selected country."""
+    import shap
+
+    explainer = shap.TreeExplainer(model)
+    sample_size = min(SHAP_SAMPLE_LIMIT, len(training_examples))
+    random_generator = np.random.default_rng(SHAP_SAMPLE_SEED)
+    sample_indices = random_generator.choice(len(training_examples), sample_size, replace=False)
+    sample_features = np.array([training_examples[index].previous_values for index in sample_indices])
+    mean_absolute_effects = np.abs(explainer.shap_values(sample_features)).mean(axis=0)
+    country_contributions = explainer.shap_values(np.array([forecast_features]))[0]
+
+    effects = []
+    for index, observed_value in enumerate(forecast_features):
+        effects.append(LagEffect(
+            lag=index + 1,
+            value=observed_value,
+            importance=float(mean_absolute_effects[index]),
+            contribution=float(country_contributions[index]),
+        ))
+    return Explanation(
+        base_value=float(np.asarray(explainer.expected_value).item()),
+        sample_count=sample_size,
+        effects=tuple(effects),
+    )
+
+
 class ForecastService:
     def __init__(self, repository: YearlyReader):
         self.repository = repository
@@ -92,6 +121,8 @@ class ForecastService:
             raise InvalidQueryError('Choose between one and five previous years.')
         parameters = regressor_settings(query.algorithm, query.parameters)
         settings = replace(query, parameters=parameters)
+        if query.explain and not get_regressor(query.algorithm).explainable:
+            raise InvalidQueryError('SHAP requires a tree model. Choose random forest.')
 
         indicator = self.repository.find_indicator(query.indicator_code)
         if indicator is None:
@@ -123,6 +154,7 @@ class ForecastService:
         all_examples = training_examples + test_examples
         final_model = _fit_model(settings, all_examples)
         next_prediction = final_model.predict(np.array([forecast_features]))[0]
+        explanation = explain(final_model, all_examples, forecast_features) if query.explain else None
 
         return ForecastReport(
             settings=settings,
@@ -136,4 +168,5 @@ class ForecastService:
             next_year=forecast_year,
             predicted=max(0.0, float(next_prediction)),
             naive=forecast_features[0],
+            explanation=explanation,
         )

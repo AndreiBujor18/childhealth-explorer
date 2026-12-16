@@ -56,3 +56,44 @@ def test_short_series_and_unknown_indicator():
         service.evaluate(ForecastQuery('naive'))
     with pytest.raises(UnknownIndicatorError):
         service.evaluate(ForecastQuery('naive', indicator_code='UNKNOWN'))
+
+
+def test_explanation_reconstructs_final_forecast_and_uses_a_bounded_sample():
+    from app.analysis_domain import YearValue
+    data = AnnualData()
+    for country_index in range(10):
+        for year in range(2000, 2024):
+            value = (country_index + 1) * 10 + year - 2000
+            data.rows.append(YearValue(f'C{country_index}', 'Synthetic', year, value))
+    service = ForecastService(data)
+    result = service.evaluate(ForecastQuery('forest', lags=3, explain=True,
+                                            parameters={'n_estimators': 20, 'min_samples_leaf': 1}))
+    explanation = result.explanation
+    assert explanation.sample_count == 100
+    assert [item.value for item in explanation.effects] == [23, 22, 21]
+    assert all(item.importance >= 0 for item in explanation.effects)
+    reconstructed_forecast = explanation.base_value + sum(effect.contribution for effect in explanation.effects)
+    assert reconstructed_forecast == pytest.approx(result.predicted, abs=1e-4)
+
+
+def test_explanation_only_on_request_and_only_for_trees():
+    service = ForecastService(AnnualData())
+    with pytest.raises(InvalidQueryError, match='SHAP'):
+        service.evaluate(ForecastQuery('naive', explain=True))
+    assert service.evaluate(ForecastQuery('forest', parameters={'n_estimators': 10})).explanation is None
+
+
+def test_last_year_dominates_on_a_synthetic_first_order_process():
+    import numpy as np
+    from app.analysis_domain import YearValue
+    rng = np.random.default_rng(42)
+    data = AnnualData()
+    data.rows.clear()
+    for country_index in range(60):
+        value = 50
+        code = 'ROU' if country_index == 0 else f'C{country_index}'
+        for year in range(1995, 2024):
+            value = 10 + 0.8 * value + rng.uniform(-5, 5)
+            data.rows.append(YearValue(code, 'Synthetic', year, value))
+    report = ForecastService(data).evaluate(ForecastQuery('forest', explain=True, parameters={'n_estimators': 20}))
+    assert max(report.explanation.effects, key=lambda effect: effect.importance).lag == 1

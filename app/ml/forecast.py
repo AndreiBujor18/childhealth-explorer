@@ -12,6 +12,22 @@ class ForecastQuery:
     indicator_code: str = 'SH.DYN.MORT'
     lags: int = 3
     parameters: dict = field(default_factory=dict)
+    explain: bool = False
+
+
+@dataclass(frozen=True)
+class LagEffect:
+    lag: int
+    value: float
+    importance: float
+    contribution: float
+
+
+@dataclass(frozen=True)
+class Explanation:
+    base_value: float
+    sample_count: int
+    effects: tuple[LagEffect, ...]
 
 
 @dataclass(frozen=True)
@@ -36,3 +52,4 @@ class ForecastReport:
     next_year: int
     predicted: float
     naive: float
+    explanation: Explanation | None = None

@@ -17,3 +17,4 @@ scipy>=1.16,<2
 statsmodels>=0.14.6,<1
 scikit-learn>=1.8,<2
 plotly>=6,<7
+shap>=0.54,<1

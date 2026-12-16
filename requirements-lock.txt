@@ -1,4 +1,4 @@
-# Verified with Python 3.14.6 on Windows; Lab 5 application/test dependency closure.
+# Verified with Python 3.14.6 on Windows; Lab 6 application/test dependency closure.
 alembic==1.20.1
 annotated-doc==0.0.5
 annotated-types==0.8.0
@@ -40,11 +40,14 @@ requests==2.34.2
 ruff==0.17.1
 scikit-learn==1.9.1
 scipy==1.18.1
+shap==0.54.1
 six==1.17.0
+slicer==0.0.8
 sqlalchemy==2.1.5
 starlette==1.9.0
 statsmodels==0.15.0
 threadpoolctl==3.8.0
+tqdm==4.70.2
 truststore==0.10.5
 typing-extensions==4.16.0
 typing-inspection==0.4.4
