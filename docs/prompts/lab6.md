@@ -1,0 +1,17 @@
+# Lab 6 — AI assistance record
+
+Codex desktop, GPT-6.3 Astra, 2026-12-16. Commit titles identify the changes in Git. Prompts are reproduced in the original language. Implementation and review are AI-assisted. No manual student code changes are claimed.
+
+## Prompt 1 — review the two attached lab specifications
+
+> Nice. Uite noul laborator. Analizează-l cu atenție
+
+Read-only review of the two PDFs and the project. Proposed a forecast of under-five mortality instead of importing the example life expectancy series. No code change.
+
+## Prompt 2 — implement the proposed lab
+
+> Nice. Bun, să-i dăm bice. Succes
+
+Results, decisions and corrections by commit follow. The scope is Tasks 6.1–6.6. The optional extensions are separate from the required forecast.
+
+- **Lab 6: define the chronological forecast and comparison plan** — Task 6.1 and this record. Chose a single World Bank mortality series to avoid counting the same estimates across providers. Fixed the comparisons before fitting.
